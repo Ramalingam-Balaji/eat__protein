@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+
+  <url>
+    <loc>https://eat-protein-update.vercel.app/</loc>
+  </url>
+
+  <url>
+    <loc>https://eat-protein-update.vercel.app/food-stores</loc>
+  </url>
+
+  <url>
+    <loc>https://eat-protein-update.vercel.app/franchise</loc>
+  </url>
+
+  <url>
+    <loc>https://eat-protein-update.vercel.app/contact</loc>
+  </url>
+
+  <url>
+    <loc>https://eat-protein-update.vercel.app/store-registration</loc>
+  </url>
+
+  <url>
+    <loc>https://eat-protein-update.vercel.app/terms</loc>
+  </url>
+
+  <url>
+    <loc>https://eat-protein-update.vercel.app/privacy</loc>
+  </url>
+
+</urlset>
