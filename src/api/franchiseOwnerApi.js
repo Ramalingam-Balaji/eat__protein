@@ -81,3 +81,23 @@ export const getFranchiseOwners = async (latitude, longitude) => {
     throw error;
   }
 };
+
+// All franchise owners (role 9) with their city and coordinates. Used to find
+// the nearest franchise when there is none close to the store. The list is
+// small and changes rarely, so it is loaded once per page visit.
+let allFranchiseOwnersPromise = null;
+
+export const getAllFranchiseOwners = () => {
+  if (!allFranchiseOwnersPromise) {
+    allFranchiseOwnersPromise = apiRequest("/User/listUsers?role=9")
+      .then((response) =>
+        Array.isArray(response?.result) ? response.result : []
+      )
+      .catch((error) => {
+        allFranchiseOwnersPromise = null; // allow a retry next time
+        console.error("Franchise list API error:", error);
+        throw error;
+      });
+  }
+  return allFranchiseOwnersPromise;
+};

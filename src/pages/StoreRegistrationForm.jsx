@@ -2603,7 +2603,7 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 
 import { API_BASE_URL, apiRequest } from "../api/apiConfig";
-import { getFranchiseOwners } from "../api/franchiseOwnerApi";
+import { getAllFranchiseOwners, getFranchiseOwners } from "../api/franchiseOwnerApi";
 import { uploadStoreImage } from "../api/storeApi";
 
 const API_ACCESS_KEY = import.meta.env.VITE_API_ACCESS_KEY || "";
@@ -2724,6 +2724,72 @@ const getCategoryName = (item) =>
 
 const getFranchiseId = (item) =>
   item?.id ?? item?.franchiseId ?? item?.franchise_id;
+
+// How many franchise owners to offer when none is close to the store.
+const NEAREST_FRANCHISE_LIMIT = 5;
+
+// Straight-line distance between two points, in km.
+function distanceKm(lat1, lng1, lat2, lng2) {
+  const toRad = (deg) => (deg * Math.PI) / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLng = toRad(lng2 - lng1);
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+  return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+const normalizeCityName = (value) =>
+  String(value || "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, "");
+
+const isActiveFranchiseOwner = (owner) =>
+  String(owner?.status || "ACTIVE").toUpperCase() === "ACTIVE" &&
+  String(owner?.db_status || "AVAILABLE").toUpperCase() === "AVAILABLE";
+
+// Used when the nearby search finds nothing: active franchise owners whose
+// city matches the searched city, otherwise the nearest ones by distance.
+// Each result gets a `distanceKm` so the dropdown can show how far it is.
+function findFallbackFranchiseOwners(allOwners, latitude, longitude, cityLabel) {
+  const lat = Number(latitude);
+  const lng = Number(longitude);
+  const hasPoint = Number.isFinite(lat) && Number.isFinite(lng);
+
+  const withDistance = allOwners.filter(isActiveFranchiseOwner).map((owner) => {
+    const ownerLat = Number(owner.latitude);
+    const ownerLng = Number(owner.longitude);
+    const km =
+      hasPoint && Number.isFinite(ownerLat) && Number.isFinite(ownerLng)
+        ? distanceKm(lat, lng, ownerLat, ownerLng)
+        : null;
+    return { ...owner, distanceKm: km };
+  });
+
+  const byDistance = (a, b) =>
+    (a.distanceKm ?? Infinity) - (b.distanceKm ?? Infinity);
+
+  const wantedCity = normalizeCityName(cityLabel);
+  const sameCity = wantedCity
+    ? withDistance.filter((owner) => normalizeCityName(owner.city) === wantedCity)
+    : [];
+
+  if (sameCity.length) {
+    return { owners: sameCity.sort(byDistance), match: "city" };
+  }
+
+  const nearest = withDistance
+    .filter((owner) => owner.distanceKm !== null)
+    .sort(byDistance)
+    .slice(0, NEAREST_FRANCHISE_LIMIT);
+
+  return { owners: nearest, match: nearest.length ? "nearest" : "none" };
+}
+
+function formatKm(km) {
+  if (!Number.isFinite(km)) return "";
+  return km < 10 ? `${km.toFixed(1)} km away` : `${Math.round(km)} km away`;
+}
 
 function validate(form, categories, owners) {
   const errors = {};
@@ -3461,6 +3527,8 @@ function StoreRegistrationFormInner({ mapsConfigured }) {
   const [loadingLookups, setLoadingLookups] = useState(true);
   const [loadingOwners, setLoadingOwners] = useState(false);
   const [lookupError, setLookupError] = useState("");
+  // Explains why the owners listed are not right next to the store.
+  const [ownersNote, setOwnersNote] = useState("");
 
   const [coordinates, setCoordinates] = useState({
     latitude: "",
@@ -3606,41 +3674,75 @@ function StoreRegistrationFormInner({ mapsConfigured }) {
     };
   }, []);
 
+  // Fills the dropdown from the full franchise list when the nearby search is
+  // empty: owners in the same city first, otherwise the nearest ones.
+  const applyFallbackOwners = useCallback(
+    async (latitude, longitude, cityLabel, requestId) => {
+      const allOwners = await getAllFranchiseOwners();
+      if (requestId !== ownersRequestIdRef.current) return;
+
+      const { owners: fallback, match } = findFallbackFranchiseOwners(
+        allOwners,
+        latitude,
+        longitude,
+        cityLabel
+      );
+      setOwners(fallback);
+
+      const place = cityLabel || "this location";
+      if (match === "city") {
+        setOwnersNote(`Showing franchise owners registered in ${place}.`);
+      } else if (match === "nearest") {
+        setOwnersNote(
+          `No EatProtein franchise in ${place} yet. Showing the nearest franchise owners.`
+        );
+      } else {
+        setLookupError(`No franchise owners found for ${place}.`);
+      }
+    },
+    []
+  );
+
   const fetchOwnersForCoordinates = useCallback(
     async (latitude, longitude, cityLabel) => {
       const requestId = ++ownersRequestIdRef.current;
       setLoadingOwners(true);
       setLookupError("");
+      setOwnersNote("");
 
       try {
         const result = await getFranchiseOwners(latitude, longitude);
         if (requestId !== ownersRequestIdRef.current) return;
 
         const list = getListFromResponse(result);
-        setOwners(list);
 
-        if (!list.length) {
-          setLookupError(
-            cityLabel
-              ? `No nearby franchise owners found for ${cityLabel}.`
-              : "No nearby franchise owners found for this location."
-          );
+        if (list.length) {
+          setOwners(list);
+          return;
         }
+
+        // No franchise close by: fall back to the same city, then the nearest.
+        await applyFallbackOwners(latitude, longitude, cityLabel, requestId);
       } catch (error) {
         if (requestId !== ownersRequestIdRef.current) return;
         console.error("City franchise lookup error:", error);
-        setOwners([]);
-        setLookupError(
-          error.message ||
-            "Unable to load franchise owners for this location."
-        );
+        try {
+          await applyFallbackOwners(latitude, longitude, cityLabel, requestId);
+        } catch {
+          if (requestId !== ownersRequestIdRef.current) return;
+          setOwners([]);
+          setLookupError(
+            error.message ||
+              "Unable to load franchise owners for this location."
+          );
+        }
       } finally {
         if (requestId === ownersRequestIdRef.current) {
           setLoadingOwners(false);
         }
       }
     },
-    []
+    [applyFallbackOwners]
   );
 
   // CITY-BASED FRANCHISE OWNER LOOKUP (fallback if user types city without clicking a suggestion)
@@ -5126,14 +5228,20 @@ function StoreRegistrationFormInner({ mapsConfigured }) {
 
         {owners.map((owner) => {
           const id = getFranchiseId(owner);
+          const ownerName =
+            owner.name ||
+            owner.userName ||
+            owner.fullName ||
+            owner.franchiseName ||
+            `Franchise ${id}`;
+          // Distance is shown for owners found by the nearest-franchise fallback.
+          const distanceLabel = formatKm(owner.distanceKm);
+          const cityName = String(owner.city || "").trim();
+          const details = [cityName, distanceLabel].filter(Boolean).join(", ");
 
           return (
             <option key={id} value={id}>
-              {owner.name ||
-                owner.userName ||
-                owner.fullName ||
-                owner.franchiseName ||
-                `Franchise ${id}`}
+              {distanceLabel ? `${ownerName} (${details})` : ownerName}
             </option>
           );
         })}
@@ -5153,6 +5261,10 @@ function StoreRegistrationFormInner({ mapsConfigured }) {
         <p className="mt-1 text-xs text-green-700">
           {owners.length} franchise owner(s) found.
         </p>
+      )}
+
+      {!loadingOwners && owners.length > 0 && ownersNote && (
+        <p className="mt-1 text-xs text-amber-700">{ownersNote}</p>
       )}
 
       {errors.franchiseId && (
