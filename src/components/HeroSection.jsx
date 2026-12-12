@@ -687,6 +687,19 @@ export default function HeroSection() {
     return () => clearInterval(interval);
   }, []);
 
+  // Only download banners that are showing or up next, instead of all of them
+  // on first load. Banners already loaded stay loaded so the fade is smooth.
+  const [loadedBanners, setLoadedBanners] = useState(() => new Set([0, 1]));
+  useEffect(() => {
+    if (!BANNERS?.length) return;
+    const next = (currentBanner + 1) % BANNERS.length;
+    setLoadedBanners((prev) =>
+      prev.has(currentBanner) && prev.has(next)
+        ? prev
+        : new Set([...prev, currentBanner, next])
+    );
+  }, [currentBanner]);
+
   // Scroll to a Home section with the fixed navbar offset.
   const scrollToSection = useCallback((sectionId) => {
     const section = document.getElementById(sectionId);
@@ -736,7 +749,9 @@ export default function HeroSection() {
               }
             `}
             style={{
-              backgroundImage: `url("${banner.image}")`,
+              backgroundImage: loadedBanners.has(index)
+                ? `url("${banner.image}")`
+                : "none",
               backgroundSize: "cover",
               backgroundPosition:
                 "center center",

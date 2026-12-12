@@ -362,8 +362,10 @@ export default function About() {
                 "
               >
                 <img
-                  src="./assets/quality.png"
+                  src="./assets/quality.webp"
                   alt="Premium nuts, seeds and protein-rich foods"
+                  loading="lazy"
+                  decoding="async"
                   className="
                     h-auto w-full max-w-[480px]
                     max-h-[280px] object-contain

@@ -18,7 +18,7 @@
 //       id="refer"
 //       className="relative flex min-h-[480px] w-full flex-col items-center justify-between overflow-hidden bg-gradient-to-r from-lime-400 to-green-500 bg-cover bg-center bg-no-repeat px-4 py-8 sm:min-h-[540px] sm:px-8 sm:py-10 lg:min-h-[600px] lg:py-4"
 //       style={{
-//         backgroundImage: "url('./assets/refer.png')",
+//         backgroundImage: "url('./assets/refer.webp')",
 //       }}
 //     >
 //       {/* Background overlay */}
@@ -201,7 +201,7 @@
 //           "
 //         >
 //           <img
-//             src="/assets/refer.png"
+//             src="/assets/refer.webp"
 //             alt=""
 //             className="h-full w-full object-contain object-center"
 //           />
@@ -222,7 +222,7 @@
 
 //           <div className="w-full px-3">
 //             <img
-//               src="/assets/refer1.png"
+//               src="/assets/refer1.webp"
 //               alt="Refer a friend steps and rewards"
 //               className="block h-auto w-full object-contain object-top"
 //             />
@@ -712,7 +712,7 @@ const ReferFriend = () => {
           {/* Mobile referral illustration */}
           <div className="w-full px-3">
             <img
-              src="/assets/refer1.png"
+              src="/assets/refer1.webp"
               alt="Refer a friend steps and rewards"
               className="
                 block h-auto w-full

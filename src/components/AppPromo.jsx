@@ -52,8 +52,10 @@ export default function AppPromo() {
         </div>
         <div className="relative h-[160px] md:h-[350px]">
           <img
-            src="/assets/app-phones.png"
+            src="/assets/app-phones.webp"
             alt="EatProtein mobile app"
+            loading="lazy"
+            decoding="async"
             className="absolute bottom-0 right-0 h-full w-full object-cover object-left"
           />
         </div>

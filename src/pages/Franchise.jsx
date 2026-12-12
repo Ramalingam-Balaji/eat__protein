@@ -342,7 +342,7 @@
 //             <div className="absolute inset-8 rounded-full bg-green-200/40 blur-3xl" />
 
 //             <img
-//               src="/assets/franchise-hero-reference.png"
+//               src="/assets/franchise-hero-reference.webp"
 //               alt="EatProtein area partnership and local food store illustration"
 //               className="relative z-10 mx-auto aspect-[3/2] w-full rounded-2xl object-cover object-center sm:rounded-3xl"
 //             />
@@ -500,7 +500,7 @@
 //       <section className="relative isolate overflow-hidden bg-[#eef9e8]">
 //         {/* Background banner image */}
 //         <img
-//           src="/assets/franchise-community-reference.png"
+//           src="/assets/franchise-community-reference.webp"
 //           alt="Healthy food choices, EatProtein app and a happy family"
 //           className="absolute inset-0 -z-20 h-full w-full object-cover object-right"
 //           loading="lazy"
@@ -1298,7 +1298,7 @@ export default function Franchise() {
             <div className="absolute inset-8 rounded-full bg-theme-primary/15 blur-3xl" />
 
             <img
-              src="/assets/franchise-hero-reference.png"
+              src="/assets/franchise-hero-reference.webp"
               alt="EatProtein area partnership and local food store illustration"
               className="relative z-10 mx-auto aspect-[3/2] w-full rounded-2xl object-cover object-center sm:rounded-3xl"
             />
@@ -1449,7 +1449,7 @@ export default function Franchise() {
       {/* COMMUNITY IMPACT BANNER */}
       <section className="relative isolate overflow-hidden bg-theme-surface-alt">
         <img
-          src="/assets/franchise-community-reference.png"
+          src="/assets/franchise-community-reference.webp"
           alt="Healthy food choices, EatProtein app and a happy family"
           className="absolute inset-0 -z-20 h-full w-full object-cover object-right"
           loading="lazy"

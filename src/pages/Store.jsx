@@ -383,7 +383,7 @@
 //             <div className="absolute inset-6 rounded-full bg-green-200/50 blur-3xl" />
 
 //             <img
-//               src="/assets/store-partner-hero.png"
+//               src="/assets/store-partner-hero.webp"
 //               alt="EatProtein store partner in a healthy food store"
 //               fetchPriority="high"
 //               className="relative z-10 mx-auto max-h-[420px] w-full rounded-2xl object-contain object-center sm:max-h-[470px] lg:max-h-[500px]"
@@ -570,7 +570,7 @@
 
 //           <div className="relative flex min-h-[240px] items-end justify-center overflow-hidden rounded-2xl bg-gradient-to-b from-[#f2faed] to-[#e0f2d8] lg:col-span-3">
 //             <img
-//               src="/assets/eatprotein-app.png"
+//               src="/assets/eatprotein-app.webp"
 //               alt="EatProtein mobile application showing food categories"
 //               loading="lazy"
 //               className="max-h-[320px] w-full object-contain object-bottom"
@@ -617,7 +617,7 @@
 //         className="relative isolate overflow-hidden bg-[#164d28]"
 //       >
 //         <img
-//           src="/assets/store-partner-community.png"
+//           src="/assets/store-partner-community.webp"
 //           alt="Healthy food store and local store partner community"
 //           loading="lazy"
 //           className="absolute inset-0 -z-20 h-full w-full object-cover"
@@ -1550,7 +1550,7 @@
 //             <div className="absolute inset-6 rounded-full bg-green-200/50 blur-3xl" />
 
 //             <img
-//               src="/assets/store-partner-hero.png"
+//               src="/assets/store-partner-hero.webp"
 //               alt="EatProtein store partner in a healthy food store"
 //               fetchPriority="high"
 //               className="relative z-10 mx-auto max-h-[420px] w-full rounded-2xl object-contain object-center sm:max-h-[470px] lg:max-h-[500px]"
@@ -1723,7 +1723,7 @@
 //             <div className="absolute left-1/2 top-1/2 h-[75%] w-[75%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-green-400/30 blur-3xl" />
 
 //             <img
-//               src="/assets/eatprotein-app.png"
+//               src="/assets/eatprotein-app.webp"
 //               alt="EatProtein mobile application showing food categories"
 //               loading="lazy"
 //               className="relative h-auto max-h-[440px] w-full object-contain object-bottom drop-shadow-2xl sm:max-h-[540px] lg:max-h-[550px]"
@@ -1785,7 +1785,7 @@
 //       >
 //         {/* Background banner image */}
 //         <img
-//           src="/assets/store-partner-community.png"
+//           src="/assets/store-partner-community.webp"
 //           alt="Healthy food store and local store partner community"
 //           loading="lazy"
 //           className="absolute inset-0 -z-20 h-full w-full object-cover object-right"
@@ -3023,7 +3023,7 @@
 //           <div className="relative order-2 min-w-0">
 //             <div className="absolute inset-6 rounded-full bg-theme-primary/15 blur-3xl" />
 //             <img
-//               src="/assets/store-partner-hero1.png"
+//               src="/assets/store-partner-hero1.webp"
 //               alt="EatProtein store partner in a healthy food store"
 //               fetchPriority="high"
 //               className="relative z-10 mx-auto max-h-[420px] w-full rounded-2xl object-contain object-center sm:max-h-[470px] lg:max-h-[500px]"
@@ -3117,7 +3117,7 @@
 //           <div className="relative order-first flex min-h-[380px] items-end justify-center overflow-hidden pt-6 sm:min-h-[460px] lg:order-none lg:min-h-[600px]">
 //             <div className="absolute left-1/2 top-1/2 h-[75%] w-[75%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-theme-primary/20 blur-3xl" />
 //             <img
-//               src="/assets/eatprotein-app.png"
+//               src="/assets/eatprotein-app.webp"
 //               alt="EatProtein mobile application showing food categories"
 //               loading="lazy"
 //               className="relative h-auto max-h-[440px] w-full object-contain object-bottom drop-shadow-2xl sm:max-h-[540px] lg:max-h-[550px]"
@@ -3159,7 +3159,7 @@
 //       {/* COMMUNITY BANNER */}
 //       <section id="store-community" className="relative isolate overflow-hidden bg-theme-footer">
 //         <img
-//           src="/assets/store-partner-community.png"
+//           src="/assets/store-partner-community.webp"
 //           alt="Healthy food store and local store partner community"
 //           loading="lazy"
 //           className="absolute inset-0 -z-20 h-full w-full object-cover object-right"
@@ -4031,7 +4031,7 @@ export default function StorePartner() {
           <div className="relative order-2 min-w-0">
             <div className="absolute inset-6 rounded-full bg-theme-primary/15 blur-3xl" />
             <img
-              src="/assets/store-partner-hero1.png"
+              src="/assets/store-partner-hero1.webp"
               alt="EatProtein store partner in a healthy food store"
               fetchPriority="high"
               className="relative z-10 mx-auto max-h-[420px] w-full rounded-2xl object-contain object-center sm:max-h-[470px] lg:max-h-[500px]"
@@ -4125,7 +4125,7 @@ export default function StorePartner() {
           <div className="relative order-first flex min-h-[380px] items-end justify-center overflow-hidden pt-6 sm:min-h-[460px] lg:order-none lg:min-h-[600px]">
             <div className="absolute left-1/2 top-1/2 h-[75%] w-[75%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-theme-primary/20 blur-3xl" />
             <img
-              src="/assets/eatprotein-app.png"
+              src="/assets/eatprotein-app.webp"
               alt="EatProtein mobile application showing food categories"
               loading="lazy"
               className="relative h-auto max-h-[440px] w-full object-contain object-bottom drop-shadow-2xl sm:max-h-[540px] lg:max-h-[550px]"
@@ -4167,7 +4167,7 @@ export default function StorePartner() {
       {/* COMMUNITY BANNER */}
       <section id="store-community" className="relative isolate overflow-hidden bg-theme-footer">
         <img
-          src="/assets/store-partner-community.png"
+          src="/assets/store-partner-community.webp"
           alt="Healthy food store and local store partner community"
           loading="lazy"
           className="absolute inset-0 -z-20 h-full w-full object-cover object-right"

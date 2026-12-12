@@ -6,13 +6,13 @@ export const BENEFITS = [
 ];
 
 export const CATEGORIES = [
-  { title: "Fruits & Vegetables", image: "/assets/category-fruits.png" },
-  { title: "Meat & Seafood", image: "/assets/category-meat.png" },
-  { title: "Eggs & Dairy", image: "/assets/category-eggs.png" },
-  { title: "Nuts & Seeds", image: "/assets/category-nuts.png" },
-  { title: "Pulses & Plant Protein", image: "/assets/category-pulses.png" },
-  { title: "Protein Snacks", image: "/assets/category-snacks.png" },
-  { title: "Healthy Alternatives", image: "/assets/category-alternatives.png" }
+  { title: "Fruits & Vegetables", image: "/assets/category-fruits.webp" },
+  { title: "Meat & Seafood", image: "/assets/category-meat.webp" },
+  { title: "Eggs & Dairy", image: "/assets/category-eggs.webp" },
+  { title: "Nuts & Seeds", image: "/assets/category-nuts.webp" },
+  { title: "Pulses & Plant Protein", image: "/assets/category-pulses.webp" },
+  { title: "Protein Snacks", image: "/assets/category-snacks.webp" },
+  { title: "Healthy Alternatives", image: "/assets/category-alternatives.webp" }
 ];
 
 export const PROFILES = ["Adult", "Bodybuilder", "Pregnant Woman", "Feeding Mother", "Kid",];

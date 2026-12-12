@@ -1,16 +1,27 @@
 import { Routes, Route } from "react-router-dom";
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import Home from "./pages/Home";
-import Franchise from "./pages/Franchise";
-import FoodStores from "./pages/FoodStores";
-import CategoryStores from "./pages/CategoryStores";
-import Contact from "./pages/Contact";
-import Store from "./pages/Store";
-import StoreRegistrationForm from "./pages/StoreRegistrationForm";
-import StoreDetails from "./pages/StoreDetails";
 import WebsiteLoader from "./components/WebsiteLoader";
-import Terms from "./pages/Terms";
-import Privacy from "./pages/Privacy";
+
+// Other pages are downloaded only when they are opened, so the first load of
+// the site stays small (the registration form also pulls in the map libraries).
+const Franchise = lazy(() => import("./pages/Franchise"));
+const FoodStores = lazy(() => import("./pages/FoodStores"));
+const CategoryStores = lazy(() => import("./pages/CategoryStores"));
+const Contact = lazy(() => import("./pages/Contact"));
+const Store = lazy(() => import("./pages/Store"));
+const StoreRegistrationForm = lazy(() => import("./pages/StoreRegistrationForm"));
+const StoreDetails = lazy(() => import("./pages/StoreDetails"));
+const Terms = lazy(() => import("./pages/Terms"));
+const Privacy = lazy(() => import("./pages/Privacy"));
+
+function PageFallback() {
+  return (
+    <div className="flex min-h-[60vh] items-center justify-center" aria-busy="true">
+      <span className="h-10 w-10 animate-spin rounded-full border-4 border-theme-primary/20 border-t-theme-primary" />
+    </div>
+  );
+}
 
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
@@ -33,6 +44,7 @@ import WhatsAppSupport from "./components/WhatsAppSupport";
       <Navbar />
 
       <main className="w-full min-w-0 flex-1">
+        <Suspense fallback={<PageFallback />}>
         <Routes>
           <Route path="/" element={<Home />} />
 
@@ -54,6 +66,7 @@ import WhatsAppSupport from "./components/WhatsAppSupport";
           <Route path="/privacy" element={<Privacy />} />
           <Route path="/shipping" element={<Contact />} />
         </Routes>
+        </Suspense>
       </main>
 
       <Footer />

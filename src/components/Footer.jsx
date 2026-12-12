@@ -241,7 +241,7 @@ import { ArrowUp, Instagram, Facebook, Youtube } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { navItems } from "../data/navItems";
 import { ACTIVE_THEME } from "../theme/theme";
-import myLogo from "../assets/footer.png";
+import myLogo from "../assets/footer.webp";
 import { FaWhatsapp } from "react-icons/fa";
 
 import appStore from "../assets/images/app-store.png";
