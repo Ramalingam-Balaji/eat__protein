@@ -15,7 +15,7 @@ export const ACTIVE_THEME = {
     name: "EatProtein",
     tagline: "You are what you eat",
     logo: "/assets/aistudio/icon1_4cdb8f33.png",
-    favicon: "/favicon-180.png",
+    favicon: "/favicon1-180.png",
   },
 
   colors: {
