@@ -1,345 +1,332 @@
+import { Link } from "react-router-dom";
+import PolicyPage from "../components/PolicyPage";
 import {
+  Building2,
   FileText,
-  CheckCircle2,
-  UserCheck,
+  Store,
   Package,
-  ShieldCheck,
+  UserCheck,
   ShoppingCart,
+  CreditCard,
   Truck,
   RotateCcw,
+  HeartPulse,
+  Ban,
+  Copyright,
+  Link2,
   Lock,
+  UserX,
+  AlertTriangle,
+  RefreshCw,
   Scale,
   Mail,
   Phone,
   MapPin,
-  ArrowUpRight,
-  AlertTriangle,
+  Globe,
 } from "lucide-react";
+
+const EFFECTIVE_DATE = "14 December 2026";
+const LAST_UPDATED = "14 December 2026";
+// TODO: replace with the city and district whose courts should have jurisdiction.
+const JURISDICTION_CITY = "[Insert appropriate city and district]";
+
+const REGISTERED_OFFICE =
+  "Mannschaft Infotech, 3rd Floor, Pallaki Enclave, Bapuji Nagar, Kavali, Nellore Dist-524201, Andhra Pradesh, India";
+
+const contactInfo = [
+  {
+    icon: MapPin,
+    label: "Registered Office",
+    links: [{ value: REGISTERED_OFFICE }],
+  },
+  {
+    icon: Mail,
+    label: "Email",
+    links: [
+      { value: "support@eatprotein.in", href: "mailto:support@eatprotein.in" },
+      {
+        value: "projects@mannschaftit.com",
+        href: "mailto:projects@mannschaftit.com",
+      },
+    ],
+  },
+  {
+    icon: Phone,
+    label: "Phone",
+    links: [
+      { value: "+91 9440701380", href: "tel:+919440701380" },
+      { value: "+91 7036356760", href: "tel:+917036356760" },
+    ],
+  },
+  {
+    icon: Globe,
+    label: "Website",
+    links: [
+      { value: "www.eatprotein.in", href: "https://www.eatprotein.in" },
+      { value: "www.mannschaftit.com", href: "https://www.mannschaftit.com" },
+    ],
+  },
+];
 
 const termsSections = [
   {
+    id: "about-eatprotein",
+    icon: Building2,
+    title: "About EatProtein",
+    paragraphs: [
+      "This website, mobile application and related services (collectively, the “Platform”) are operated under the brand name EatProtein by:",
+    ],
+    details: [
+      { label: "Legal Entity", value: "Mannschaft Software Services LLP" },
+      { label: "Registered Office", value: REGISTERED_OFFICE },
+      { label: "LLPIN", value: "AAR-4106" },
+      {
+        label: "Email",
+        value: "projects@mannschaftit.com",
+        href: "mailto:projects@mannschaftit.com",
+      },
+      {
+        label: "Website",
+        value: "www.mannschaftit.com",
+        href: "https://www.mannschaftit.com",
+      },
+      {
+        label: "Customer Care",
+        value: "+91 7036356760",
+        href: "tel:+917036356760",
+      },
+    ],
+    after: [
+      "In these Terms, “EatProtein”, “we”, “our” or “us” refers to the above operating entity.",
+      "EatProtein operates an online platform that enables customers to discover and purchase food products, protein-rich products, nutrition-related products and services from EatProtein and independent third-party sellers.",
+    ],
+  },
+  {
     id: "acceptance-of-terms",
     icon: FileText,
-    color: "green",
-    number: "01",
     title: "Acceptance of Terms",
     paragraphs: [
-      "By accessing and using the Eat Protein website, mobile application, and services, you accept and agree to be bound by the terms and provision of this agreement. If you do not agree to abide by the above, please do not use this service.",
-      "These Terms of Service constitute a legally binding agreement made between you and Eat Protein regarding your use of our services. We encourage you to review them carefully before engaging with our platform.",
+      "By accessing or using the Platform, creating an account, placing an order or using any service, you agree to these Terms and the policies incorporated by reference.",
+      "If you do not agree, please do not use the Platform.",
+      "These Terms do not limit any rights you may have under applicable Indian consumer protection or other laws.",
     ],
   },
   {
-    id: "use-license",
-    icon: ShieldCheck,
-    color: "blue",
-    number: "02",
-    title: "Use License",
-    paragraphs: [
-      "Permission is granted to temporarily download one copy of Eat Protein materials for personal, non-commercial transitory viewing only. This is the grant of a license, not a transfer of title, and under this license you may not:",
-    ],
+    id: "nature-of-the-platform",
+    icon: Store,
+    title: "Nature of the Platform",
+    paragraphs: ["EatProtein may offer:"],
     list: [
-      "Modify or copy the materials",
-      "Use the materials for any commercial purpose or for any public display",
-      "Attempt to reverse engineer any software contained on the website",
-      "Remove any copyright or other proprietary notations from the materials",
+      "Products sold directly by EatProtein.",
+      "Products listed and sold by independent third-party sellers.",
+      "Food, grocery, dairy, bakery, restaurant and home-food offerings.",
+      "Protein packs and nutrition-related products.",
+      "Nutrition information, calculators, tracking tools and other digital features.",
     ],
-    note: "This license shall automatically terminate if you violate any of these restrictions and may be terminated by us at any time.",
+    after: [
+      "Where a product is sold by an independent seller, the seller’s identity will be disclosed on the relevant product page or during checkout.",
+      "Unless expressly stated otherwise, third-party sellers are independent businesses and are not employees, agents or partners of EatProtein.",
+    ],
+    note: "EatProtein will continue to discharge its own legal obligations as an e-commerce entity and will not use this clause to exclude responsibilities imposed on it by law.",
   },
   {
-    id: "products-and-services",
+    id: "product-information",
     icon: Package,
-    color: "orange",
-    number: "03",
-    title: "Products and Services",
+    title: "Product Information and Availability",
     paragraphs: [
-      "Eat Protein provides protein-rich food products, nutritional supplements, and related health and wellness services. All product descriptions, prices, and availability are subject to change without notice.",
+      "We aim to display accurate product names, descriptions, photographs, prices, ingredients, allergens, nutritional information, seller details and other applicable product information.",
+      "Product information may be supplied by manufacturers, brand owners or sellers. We take reasonable steps to review listings and require sellers to provide accurate and lawful information.",
+      "Product availability, prices and specifications may change. A change will not retrospectively alter an order already accepted, except where permitted by law and appropriately communicated.",
     ],
     warning:
-      "Our products are not intended to diagnose, treat, cure, or prevent any disease. Please consult with a healthcare professional before starting any nutrition program.",
+      "You should review the product label and packaging before consumption, particularly for ingredients, allergens, dietary restrictions, storage instructions and expiry or best-before information.",
   },
   {
     id: "user-accounts",
     icon: UserCheck,
-    color: "purple",
-    number: "04",
     title: "User Accounts",
     paragraphs: [
-      "When you create an account with us, you must provide information that is accurate, complete, and current at all times. You are responsible for safeguarding the password and for all activities that occur under your account.",
-      "You agree not to disclose your password to any third party and to take sole responsibility for any activities or actions under your account. Notify us immediately of any unauthorized use of your account.",
-    ],
-  },
-  {
-    id: "orders-and-payment",
-    icon: ShoppingCart,
-    color: "green",
-    number: "05",
-    title: "Orders and Payment",
-    paragraphs: [
-      "All orders are subject to acceptance and availability. We reserve the right to refuse or cancel your order at any time for certain reasons including but not limited to:",
+      "You may need to register an account to access certain Platform features.",
+      "You agree to:",
     ],
     list: [
-      "Product or service availability",
-      "Errors in the description or price of the product",
-      "Error in your order or other reasons",
+      "Provide accurate and current information.",
+      "Keep your registered mobile number and contact details updated.",
+      "Protect OTPs and other authentication credentials.",
+      "Notify us promptly of suspected unauthorised account access.",
+      "Use your account only for lawful purposes.",
     ],
-    note: "Payment must be received by us before we ship any product. We accept various forms of payment as displayed during checkout.",
+    after: [
+      "You are responsible for activity carried out through your account, subject to applicable law and any security failure attributable to us.",
+    ],
+    note: "Family profiles and profiles relating to children must be used only by an appropriately authorised parent or legal guardian. Our Privacy Policy explains the handling of personal and child-related information.",
   },
   {
-    id: "shipping-and-delivery",
+    id: "orders-and-contract",
+    icon: ShoppingCart,
+    title: "Orders and Contract Formation",
+    paragraphs: [
+      "Placing an order is an offer to purchase the selected product or service.",
+      "An order is subject to acceptance, stock availability, seller confirmation, payment authorisation and applicable checks.",
+      "The Platform will provide order confirmation and relevant seller and order details. We may cancel an order where there is a genuine stock issue, pricing or listing error, suspected fraud, seller inability to fulfil or another lawful reason.",
+    ],
+    note: "If payment has already been collected for an order that is cancelled, the applicable refund will be initiated in accordance with the Returns and Refunds Policy and applicable law.",
+  },
+  {
+    id: "prices-and-payments",
+    icon: CreditCard,
+    title: "Prices, Taxes and Payments",
+    paragraphs: [
+      "Prices, applicable taxes, delivery fees, platform fees and other charges will be displayed before you confirm your purchase.",
+      "Payments may be processed through third-party payment service providers. EatProtein does not ordinarily store complete card credentials.",
+      "You agree to use an authorised payment method and provide accurate billing information.",
+    ],
+    note: "Any cancellation charge imposed by EatProtein or a seller will be subject to applicable law and must not be unfair or inconsistent with the charges imposed on the business for cancellation.",
+  },
+  {
+    id: "delivery-and-fulfilment",
     icon: Truck,
-    color: "blue",
-    number: "06",
-    title: "Shipping and Delivery",
+    title: "Delivery and Fulfilment",
     paragraphs: [
-      "We will arrange for shipment of ordered products to you. Risk of loss and title for products pass to you upon delivery to the carrier. Shipping costs are calculated based on weight, dimensions, and destination.",
+      "Orders may be fulfilled by EatProtein, the relevant seller or an authorised delivery partner.",
+      "Delivery estimates are indicative unless expressly guaranteed. Delays may occur due to weather, transport disruptions, operational issues or other circumstances.",
+      "The seller and EatProtein will address delivery failures, damaged products, incorrect products and other order issues in accordance with their respective legal responsibilities and the published Shipping and Returns Policy.",
     ],
-    note: "Delivery times are estimates and not guaranteed. We are not responsible for delays due to weather, holidays, or carrier issues.",
+    note: "Nothing in these Terms transfers all risk to the customer merely because a product has been handed to a delivery carrier.",
   },
   {
-    id: "returns-and-refunds",
+    id: "cancellation-returns-refunds",
     icon: RotateCcw,
-    color: "orange",
-    number: "07",
-    title: "Returns and Refunds",
+    title: "Cancellation, Returns and Refunds",
     paragraphs: [
-      "We offer a 30-day return policy for unopened products in their original packaging. Perishable items, personalized products, and opened supplement containers cannot be returned for health and safety reasons.",
+      "Order cancellation, returns, exchanges and refunds are governed by the separate Shipping, Cancellation, Returns & Refunds Policy.",
+      "Food and perishable products may have reasonable hygiene and safety-based restrictions for change-of-mind returns. However, those restrictions do not remove statutory remedies for defective, deficient, spurious, misdescribed or otherwise legally non-compliant products, or qualifying late delivery.",
     ],
-    note: "Refunds will be processed to the original payment method within 5-7 business days after we receive the returned items.",
   },
   {
-    id: "privacy-policy",
+    id: "food-safety-and-nutrition",
+    icon: HeartPulse,
+    title: "Food Safety and Nutrition Information",
+    paragraphs: [
+      "Food products listed on the Platform must comply with applicable food safety and labelling requirements.",
+      "Sellers are responsible for maintaining applicable food business licences and registrations, product quality, lawful labelling, storage and fulfilment.",
+      "EatProtein may verify seller information and request supporting documents. Such verification does not constitute a guarantee that every product is suitable for every customer.",
+    ],
+    warning:
+      "Nutrition information and health-related content are general information and are not a substitute for individual medical advice.",
+  },
+  {
+    id: "acceptable-use",
+    icon: Ban,
+    title: "Acceptable Use",
+    paragraphs: ["You must not:"],
+    list: [
+      "Use the Platform for unlawful, fraudulent or misleading activity.",
+      "Attempt unauthorised access to accounts, systems or data.",
+      "Upload malware or interfere with Platform security.",
+      "Scrape, copy or commercially exploit Platform content without permission.",
+      "Reverse engineer or disrupt the Platform except where such restriction is prohibited by law.",
+      "Submit false reviews, fake orders or misleading seller information.",
+      "Abuse offers, loyalty benefits or referral programmes.",
+    ],
+  },
+  {
+    id: "intellectual-property",
+    icon: Copyright,
+    title: "Intellectual Property",
+    paragraphs: [
+      "The EatProtein name, logo, branding, software, design, text, graphics and other original Platform materials are owned by or licensed to the operating entity.",
+      "You may use the Platform for personal and lawful purposes. No ownership rights are transferred to you.",
+      "Third-party product names, logos and content remain the property of their respective owners.",
+    ],
+  },
+  {
+    id: "third-party-services",
+    icon: Link2,
+    title: "Third-Party Services and Links",
+    paragraphs: [
+      "The Platform may integrate payment gateways, delivery partners, analytics providers, authentication services and other third-party services.",
+      "Their services may be governed by their own terms and privacy notices. EatProtein remains responsible for its own obligations under applicable law.",
+    ],
+  },
+  {
+    id: "privacy",
     icon: Lock,
-    color: "purple",
-    number: "08",
-    title: "Privacy Policy",
+    title: "Privacy and Personal Information",
     paragraphs: [
-      "Your privacy is important to us. Please review our Privacy Policy, which also governs your use of our services, to understand our practices. We are committed to safeguarding your personal information and being transparent about how it is used.",
+      <>
+        Your use of the Platform is also governed by our separate{" "}
+        <Link
+          to="/privacy"
+          className="font-semibold text-theme-primary underline underline-offset-4 hover:text-theme-accent"
+        >
+          Privacy Policy
+        </Link>
+        .
+      </>,
+      "The Privacy Policy explains how personal information, account information, family profile information, nutrition-related information and other data are collected, used, shared, retained and protected.",
+      "Marketing communications will be handled in accordance with applicable consent and communication requirements.",
     ],
   },
   {
-    id: "limitations",
-    icon: AlertTriangle,
-    color: "green",
-    number: "09",
-    title: "Limitations",
+    id: "suspension-and-termination",
+    icon: UserX,
+    title: "Suspension and Termination",
     paragraphs: [
-      "In no event shall Eat Protein or its suppliers be liable for any damages (including, without limitation, damages for loss of data or profit, or due to business interruption) arising out of the use or inability to use our services, even if we have been notified orally or in writing of the possibility of such damage. Your use of the services is at your sole risk.",
+      "We may restrict or suspend access where reasonably necessary to protect users, prevent fraud, address security risks, enforce these Terms or comply with law.",
+      "Where appropriate, we will provide notice and an opportunity to resolve the issue.",
+    ],
+    note: "Suspension will not remove rights relating to orders, refunds, complaints or other statutory remedies.",
+  },
+  {
+    id: "limitation-of-liability",
+    icon: AlertTriangle,
+    title: "Limitation of Liability",
+    paragraphs: [
+      "To the maximum extent permitted by applicable law, EatProtein will not be liable for indirect or consequential losses arising from use of the Platform.",
+      "Nothing in these Terms excludes or limits liability that cannot legally be excluded, including applicable statutory consumer rights, fraud, wilful misconduct or obligations imposed by law.",
+      "Nothing in this clause removes the responsibility of EatProtein or a seller for its own acts, omissions or legal obligations.",
+    ],
+  },
+  {
+    id: "changes-to-terms",
+    icon: RefreshCw,
+    title: "Changes to These Terms",
+    paragraphs: [
+      "We may update these Terms to reflect changes in our services, business model or applicable law.",
+      "The updated version will be published with a revised effective date. Material changes will be communicated where required by law.",
     ],
   },
   {
     id: "governing-law",
     icon: Scale,
-    color: "blue",
-    number: "10",
-    title: "Governing Law",
+    title: "Governing Law and Jurisdiction",
     paragraphs: [
-      "These terms and conditions are governed by and construed in accordance with the laws of India and you irrevocably submit to the exclusive jurisdiction of the courts in that state or location. Any disputes arising from these terms shall be resolved in accordance with applicable Indian law.",
+      "These Terms are governed by the laws of India.",
+      `Subject to the jurisdiction of consumer commissions and other statutory authorities, disputes will be subject to the courts of ${JURISDICTION_CITY}, Andhra Pradesh, having lawful territorial and pecuniary jurisdiction.`,
     ],
+    note: "Nothing in this clause prevents a consumer from exercising statutory remedies before a competent consumer forum or authority.",
   },
-];
-
-const colorStyles = {
-  green: {
-    icon: "bg-theme-surface-alt text-theme-primary",
-    line: "bg-theme-primary",
-    ring: "ring-theme-border",
-    text: "text-theme-primary",
-    badge: "bg-theme-surface-alt text-theme-primary border-theme-border",
-  },
-  blue: {
-    icon: "bg-theme-sparkle-soft text-theme-primary",
-    line: "bg-theme-sparkle",
-    ring: "ring-theme-sparkle-border",
-    text: "text-theme-primary",
-    badge: "bg-theme-sparkle-soft text-theme-primary border-theme-sparkle-border",
-  },
-  orange: {
-    icon: "bg-theme-accent-soft text-theme-accent",
-    line: "bg-theme-accent",
-    ring: "ring-theme-accent-border",
-    text: "text-theme-accent-hover",
-    badge: "bg-theme-accent-soft text-theme-accent-hover border-theme-accent-border",
-  },
-  purple: {
-    icon: "bg-theme-surface text-theme-ink",
-    line: "bg-theme-primary",
-    ring: "ring-theme-border",
-    text: "text-theme-ink",
-    badge: "bg-theme-surface text-theme-ink border-theme-border",
-  },
-};
-
-const contactInfo = [
   {
+    id: "contact",
     icon: Mail,
-    color: "blue",
-    label: "Email",
-    value: "legal@eatprotein.in",
-    href: "mailto:legal@eatprotein.in",
-  },
-  {
-    icon: Phone,
-    color: "green",
-    label: "Phone",
-    value: "+91 9440701380",
-    href: "tel:+919440701380",
-  },
-  {
-    icon: MapPin,
-    color: "orange",
-    label: "Address",
-    value: "123 Health Street, Nutrition City, NC 12345, India",
-    href: "https://maps.google.com/?q=Nutrition+City+India",
+    title: "Contact",
+    paragraphs: [
+      "For questions about these Terms: EatProtein – Mannschaft Software Services LLP",
+    ],
+    contact: contactInfo,
   },
 ];
 
 export default function Terms() {
   return (
-    <main className="min-h-screen bg-white text-theme-ink">
-      {/* Hero */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-theme-surface via-white to-theme-surface-alt px-5 py-10 sm:py-12 lg:py-14">
-        <div className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-theme-primary/10 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-24 -left-10 h-56 w-56 rounded-full bg-theme-sparkle/15 blur-3xl" />
-
-        <div className="relative mx-auto max-w-4xl text-center">
-          <span className="inline-flex items-center gap-2 rounded-full border border-theme-border bg-white/90 px-4 py-2 text-xs font-bold uppercase tracking-[0.18em] text-theme-primary shadow-sm sm:text-sm">
-            <span className="h-2 w-2 rounded-full bg-theme-sparkle" />
-            Legal agreement
-          </span>
-
-          <h1 className="mt-5 text-[40px] font-extrabold leading-[1.08] tracking-tight text-theme-ink sm:text-[52px]">
-            Terms &amp; <span className="text-theme-primary">Conditions</span>
-          </h1>
-
-          <p className="mx-auto mt-5 max-w-2xl text-base font-medium leading-7 text-theme-ink-muted sm:text-lg">
-            Please read these terms and conditions carefully before using our
-            service. By accessing our platform, you agree to be bound by them.
-          </p>
-
-          <div className="mt-7 flex flex-wrap items-center justify-center gap-3 text-sm font-medium text-theme-ink-muted">
-            <span className="inline-flex items-center gap-2">
-              <CheckCircle2 size={17} className="text-theme-sparkle" />
-              Legally binding
-            </span>
-            <span className="hidden h-1 w-1 rounded-full bg-theme-border-strong sm:block" />
-            <span className="inline-flex items-center gap-2">
-              <CheckCircle2 size={17} className="text-theme-sparkle" />
-              Last updated: December 2024
-            </span>
-          </div>
-        </div>
-      </section>
-
-      {/* Quick Navigation */}
-      <section className="border-b border-theme-border/60 bg-white px-5 py-8">
-        <div className="mx-auto max-w-6xl">
-          <p className="mb-4 text-center text-xs font-bold uppercase tracking-[0.18em] text-theme-primary">
-            Quick navigation
-          </p>
-          <div className="flex flex-wrap items-center justify-center gap-2">
-            {termsSections.map((section) => (
-              <a
-                key={section.id}
-                href={`#${section.id}`}
-                className="rounded-xl border border-theme-border/80 bg-white px-3.5 py-1.5 text-xs font-semibold text-theme-ink-muted transition hover:border-theme-primary hover:bg-theme-surface hover:text-theme-primary"
-              >
-                {section.title}
-              </a>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Main Content */}
-      <section className="px-5 py-14 sm:py-16 lg:py-20">
-        <div className="mx-auto max-w-6xl space-y-12 sm:space-y-14">
-          {termsSections.map((section) => {
-            const Icon = section.icon;
-            const styles = colorStyles[section.color];
-
-            return (
-              <article
-                key={section.id}
-                id={section.id}
-                className="scroll-mt-20"
-              >
-                <div className="flex items-start gap-4">
-                  <div
-                    className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${styles.icon}`}
-                  >
-                    <Icon size={22} strokeWidth={1.9} />
-                  </div>
-
-                  <div className="flex-1">
-                    <div className="flex items-center gap-3">
-                      <span
-                        className={`inline-flex h-7 items-center rounded-full border px-2.5 text-xs font-bold ${styles.badge}`}
-                      >
-                        {section.number}
-                      </span>
-                      <h2 className="text-[28px] font-bold leading-tight tracking-tight text-theme-ink sm:text-[32px]">
-                        {section.title}
-                      </h2>
-                    </div>
-
-                    <div className="mt-4 space-y-4">
-                      {section.paragraphs?.map((para, idx) => (
-                        <p
-                          key={idx}
-                          className="text-base font-medium leading-7 text-theme-ink-muted sm:leading-8"
-                        >
-                          {para}
-                        </p>
-                      ))}
-
-                      {section.list && (
-                        <ul className="mt-2 space-y-2.5">
-                          {section.list.map((item) => (
-                            <li
-                              key={item}
-                              className="flex items-start gap-2.5 text-base font-medium leading-7 text-theme-ink"
-                            >
-                              <CheckCircle2
-                                size={17}
-                                className={`mt-1.5 shrink-0 ${styles.text}`}
-                              />
-                              <span>{item}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-
-                      {section.warning && (
-                        <div className="mt-4 flex items-start gap-3 rounded-2xl border border-theme-accent-border bg-theme-accent-soft/80 p-4">
-                          <AlertTriangle
-                            size={20}
-                            className="mt-1 shrink-0 text-theme-accent"
-                          />
-                          <p className="text-base font-medium leading-7 text-theme-ink">
-                            <span className="font-bold text-theme-accent-hover">
-                              Important:{" "}
-                            </span>
-                            {section.warning}
-                          </p>
-                        </div>
-                      )}
-
-                      {section.note && (
-                        <div className="mt-4 rounded-2xl border border-theme-border/60 bg-theme-surface/70 p-4 text-base font-medium leading-7 text-theme-ink-muted shadow-sm">
-                          <span className={`font-bold ${styles.text}`}>
-                            Note:{" "}
-                          </span>
-                          {section.note}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              </article>
-            );
-          })}
-        </div>
-      </section>
-    </main>
+    <PolicyPage
+      badge="Legal agreement"
+      titleLead="Terms &"
+      titleAccent="Conditions"
+      intro="Please read these terms and conditions carefully before using the EatProtein Platform. By accessing or using it, you agree to be bound by them."
+      meta={[`Effective date: ${EFFECTIVE_DATE}`, `Last updated: ${LAST_UPDATED}`]}
+      sections={termsSections}
+    />
   );
 }

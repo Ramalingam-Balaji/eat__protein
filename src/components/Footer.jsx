@@ -247,6 +247,19 @@ import { FaWhatsapp } from "react-icons/fa";
 import appStore from "../assets/images/app-store.png";
 import googlePlay from "../assets/images/google-play.png";
 
+const policyLinks = [
+  { label: "Terms & Conditions", path: "/terms" },
+  { label: "Privacy Policy", path: "/privacy" },
+  { label: "Food Safety & Nutrition", path: "/food-safety" },
+  { label: "Shipping & Refunds", path: "/shipping" },
+  { label: "Grievance Redressal", path: "/grievance" },
+];
+
+const footerLinkClass =
+  "text-left text-sm font-semibold text-white transition-colors hover:text-theme-sparkle";
+
+const scrollToTopInstant = () => window.scrollTo({ top: 0, behavior: "instant" });
+
 export default function Footer() {
   const location = useLocation();
   const navigate = useNavigate();
@@ -313,7 +326,7 @@ const goTo = (target) => {
 
   return (
     <footer className="scroll-mt-0 bg-theme-footer px-5 py-9 text-white">
-      <div className="mx-auto grid max-w-[1450px] gap-7 md:grid-cols-[1.5fr_1fr_1fr]">
+      <div className="mx-auto grid max-w-[1450px] gap-7 sm:grid-cols-2 lg:grid-cols-[1.5fr_0.8fr_1fr_1.2fr]">
         {/* Brand */}
         <div>
           <div className="inline-flex items-center rounded-2xl  px-3.5 py-2 shadow-sm">
@@ -337,19 +350,14 @@ const goTo = (target) => {
         <div>
           <h3 className="text-base font-bold tracking-tight">Quick Links</h3>
 
-          <div className="mt-3 grid grid-cols-2 gap-2.5">
+          <ul className="mt-3 flex flex-col gap-2.5">
             {navItems.map((item) => (
-              <div key={item.label}>
+              <li key={item.label}>
                 {item.type === "route" ? (
                   <Link
                     to={item.path}
-                    onClick={() => {
-                      window.scrollTo({
-                        top: 0,
-                        behavior: "instant",
-                      });
-                    }}
-                    className="text-left text-sm font-semibold text-white transition-colors hover:text-theme-sparkle"
+                    onClick={scrollToTopInstant}
+                    className={footerLinkClass}
                   >
                     {item.label}
                   </Link>
@@ -357,14 +365,33 @@ const goTo = (target) => {
                   <button
                     type="button"
                     onClick={() => goTo(item.id)}
-                    className="text-left text-sm font-semibold text-white transition-colors hover:text-theme-sparkle"
+                    className={footerLinkClass}
                   >
                     {item.label}
                   </button>
                 )}
-              </div>
+              </li>
             ))}
-          </div>
+          </ul>
+        </div>
+
+        {/* Policies */}
+        <div>
+          <h3 className="text-base font-bold tracking-tight">Policies</h3>
+
+          <ul className="mt-3 flex flex-col gap-2.5">
+            {policyLinks.map((item) => (
+              <li key={item.path}>
+                <Link
+                  to={item.path}
+                  onClick={scrollToTopInstant}
+                  className={footerLinkClass}
+                >
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
 
         {/* Download App */}
@@ -403,7 +430,7 @@ const goTo = (target) => {
       />
     </a>
   </div> */}
-  <div className="flex flex-nowrap items-center gap-3 ">
+  <div className="flex flex-wrap items-center gap-3">
               {/* App Store */}
                <a
                
@@ -480,6 +507,15 @@ const goTo = (target) => {
       <FaWhatsapp size={21} />
     </a>
   </div>
+
+  {/* Get in Touch */}
+  <Link
+    to="/contact"
+    onClick={scrollToTopInstant}
+    className="mt-5 inline-flex items-center rounded-xl bg-theme-accent px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-theme-accent-hover"
+  >
+    Get in Touch
+  </Link>
 </div>
 
         </div>
@@ -491,21 +527,6 @@ const goTo = (target) => {
         <span>
           © {new Date().getFullYear()} EatProtein. All rights reserved.
         </span>
-
-        {/* Policy Links */}
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <Link to="/terms" className="transition-colors hover:text-theme-footer-text/75">
-            Terms &amp; Conditions
-          </Link>
-
-          <Link to="/privacy" className="transition-colors hover:text-theme-footer-text/75">
-            Privacy Policy
-          </Link>
-
-          <Link to="/shipping" className="transition-colors hover:text-theme-footer-text/75">
-            Contact Us
-          </Link>
-        </div>
 
         {/* Back to Top */}
         <button

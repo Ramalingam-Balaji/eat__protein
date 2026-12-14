@@ -2642,7 +2642,49 @@ const initialForm = {
   fssai: "",
   isVeg: "YES",
   storeType: "NEAR_BY",
+  // Seller agreements shown next to the Register button.
+  acceptSellerTerms: false,
+  acceptSellerPrivacy: false,
+  marketingConsent: false, // optional, not selected by default
 };
+
+// Agreement checkboxes shown above the Register button.
+const SELLER_AGREEMENTS = [
+  {
+    name: "acceptSellerTerms",
+    required: true,
+    before: "I am authorised to represent this business and I agree to the ",
+    linkText: "Seller / Marketplace Terms & Conditions",
+    to: "/seller-terms",
+    error: "Please accept the Seller / Marketplace Terms & Conditions.",
+  },
+  {
+    name: "acceptSellerPrivacy",
+    required: true,
+    before: "I have read and understood the ",
+    linkText: "Seller Privacy Notice",
+    to: "/seller-privacy",
+    error: "Please confirm that you have read the Seller Privacy Notice.",
+  },
+  {
+    name: "marketingConsent",
+    required: false,
+    before: "I agree to receive promotional communications as described in the ",
+    linkText: "Seller Marketing Communications Consent",
+    to: "/seller-marketing-consent",
+  },
+];
+
+// The form is saved here while the seller reads a policy page, and restored on return.
+const DRAFT_KEY = "eatprotein.storeRegistrationDraft";
+
+const readFileAsDataUrl = (file) =>
+  new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(file);
+  });
 
 const inputClass =
   "w-full min-w-0 rounded-xl border border-theme-border bg-white px-3.5 py-2.5 text-sm font-medium text-theme-ink outline-none transition placeholder:text-theme-ink-muted/60 focus:border-theme-primary focus:ring-4 focus:ring-theme-surface-alt disabled:cursor-not-allowed disabled:bg-gray-100";
@@ -2838,6 +2880,11 @@ function validate(form, categories, owners) {
 
   if (form.fssai && !/^\d{14}$/.test(form.fssai.trim()))
     errors.fssai = "Enter a valid 14-digit FSSAI number.";
+
+  SELLER_AGREEMENTS.forEach((agreement) => {
+    if (agreement.required && !form[agreement.name])
+      errors[agreement.name] = agreement.error;
+  });
 
   return errors;
 }
@@ -4019,6 +4066,12 @@ function StoreRegistrationFormInner({ mapsConfigured }) {
     ]
   );
 
+  const toggleAgreement = (event) => {
+    const { name, checked } = event.target;
+    setForm((previous) => ({ ...previous, [name]: checked }));
+    setErrors((previous) => ({ ...previous, [name]: "" }));
+  };
+
   const updateField = (event) => {
     const { name, value } = event.target;
 
@@ -4209,6 +4262,107 @@ function StoreRegistrationFormInner({ mapsConfigured }) {
       stopLocationWatch,
     ]
   );
+
+  // Open a seller policy page in the same tab. The form is saved first so it can be
+  // restored when the seller comes back (Back button or "Back to registration").
+  const openPolicy = async (path) => {
+    const draft = {
+      form,
+      coordinates,
+      cityQuery,
+      owners,
+      ownersNote,
+      locationStatus,
+      zoom: currentZoomRef.current,
+    };
+
+    if (storeImage) {
+      try {
+        draft.image = {
+          name: storeImage.name,
+          type: storeImage.type,
+          dataUrl: await readFileAsDataUrl(storeImage),
+        };
+      } catch {
+        // Image could not be read; the rest of the form is still saved.
+      }
+    }
+
+    try {
+      sessionStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+    } catch {
+      // Storage full (usually a large photo): save the form without the photo.
+      delete draft.image;
+      try {
+        sessionStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+      } catch {
+        // Storage unavailable; continue without a draft.
+      }
+    }
+
+    navigate(path, { state: { fromRegistration: true } });
+  };
+
+  // Restore the saved form after returning from a policy page.
+  useEffect(() => {
+    let raw = null;
+    try {
+      raw = sessionStorage.getItem(DRAFT_KEY);
+      sessionStorage.removeItem(DRAFT_KEY);
+    } catch {
+      return undefined;
+    }
+    if (!raw) return undefined;
+
+    let draft;
+    try {
+      draft = JSON.parse(raw);
+    } catch {
+      return undefined;
+    }
+
+    // Stop the city lookup from re-running (and clearing the franchise) for the restored city.
+    if (draft.cityQuery) skipCityGeocodeTargetRef.current = draft.cityQuery;
+
+    setForm({ ...initialForm, ...draft.form });
+    setCityQuery(draft.cityQuery || "");
+    setOwners(Array.isArray(draft.owners) ? draft.owners : []);
+    setOwnersNote(draft.ownersNote || "");
+    if (draft.locationStatus) setLocationStatus(draft.locationStatus);
+
+    const lat = draft.coordinates?.latitude;
+    const lng = draft.coordinates?.longitude;
+    if (lat && lng) {
+      setCoordinates({ latitude: lat, longitude: lng });
+      currentZoomRef.current = draft.zoom || 15;
+      moveMapCamera(lat, lng, draft.zoom || 15);
+    }
+
+    if (draft.image?.dataUrl) {
+      fetch(draft.image.dataUrl)
+        .then((response) => response.blob())
+        .then((blob) =>
+          setStoreImage(
+            new File([blob], draft.image.name || "store-image", {
+              type: draft.image.type || blob.type,
+            })
+          )
+        )
+        .catch(() => {});
+    }
+
+    // Bring the seller back to the agreements, next to the Register button.
+    // (Not cancelled on cleanup, so it still runs under React StrictMode.)
+    window.setTimeout(() => {
+      document
+        .getElementById("seller-agreements")
+        ?.scrollIntoView({ behavior: "auto", block: "center" });
+    }, 350);
+
+    return undefined;
+    // Run once when the form opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Remove the "auto-filled" highlight after a short moment.
   useEffect(() => {
@@ -5634,6 +5788,61 @@ function StoreRegistrationFormInner({ mapsConfigured }) {
                     {message || lookupError}
                   </div>
                 )}
+
+                {/* SELLER AGREEMENTS */}
+                <fieldset
+                  id="seller-agreements"
+                  className="mt-6 scroll-mt-28 space-y-3 rounded-2xl border border-theme-border bg-theme-surface/60 p-4 sm:p-5">
+                  <legend className="px-1 text-sm font-bold text-theme-ink">
+                    Seller agreements
+                  </legend>
+
+                  {SELLER_AGREEMENTS.map((agreement) => (
+                    <div key={agreement.name}>
+                      <label
+                        htmlFor={agreement.name}
+                        className="flex cursor-pointer items-start gap-3 text-sm font-medium leading-6 text-theme-ink"
+                      >
+                        <input
+                          id={agreement.name}
+                          name={agreement.name}
+                          type="checkbox"
+                          checked={form[agreement.name]}
+                          onChange={toggleAgreement}
+                          disabled={submitting}
+                          aria-invalid={Boolean(errors[agreement.name])}
+                          aria-describedby={
+                            errors[agreement.name] ? `${agreement.name}-error` : undefined
+                          }
+                          className="mt-1 h-4 w-4 shrink-0 cursor-pointer accent-theme-primary"
+                        />
+                        <span>
+                          {agreement.before}
+                          <button
+                            type="button"
+                            onClick={(event) => {
+                              // Open the policy without toggling the checkbox.
+                              event.preventDefault();
+                              openPolicy(agreement.to);
+                            }}
+                            className="font-semibold text-theme-primary underline underline-offset-2 hover:text-theme-accent"
+                          >
+                            {agreement.linkText}
+                          </button>
+                          {agreement.after ?? "."}
+                        </span>
+                      </label>
+                      {errors[agreement.name] && (
+                        <p
+                          id={`${agreement.name}-error`}
+                          className="ml-7 mt-1 text-xs leading-5 text-red-600"
+                        >
+                          {errors[agreement.name]}
+                        </p>
+                      )}
+                    </div>
+                  ))}
+                </fieldset>
 
                 {/* BOTTOM INFORMATION + BUTTONS */}
                 <div className="mt-3 flex flex-col gap-3 border-t border-theme-border pt-5 sm:flex-row sm:items-center sm:justify-between">
