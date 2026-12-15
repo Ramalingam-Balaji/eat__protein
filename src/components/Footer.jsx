@@ -251,7 +251,8 @@ const policyLinks = [
   { label: "Terms & Conditions", path: "/terms" },
   { label: "Privacy Policy", path: "/privacy" },
   { label: "Food Safety & Nutrition", path: "/food-safety" },
-  { label: "Shipping & Refunds", path: "/shipping" },
+  { label: "Shipping Policy", path: "/shipping" },
+  { label: "Cancellation & Refunds", path: "/refund" },
   { label: "Grievance Redressal", path: "/grievance" },
 ];
 

@@ -17,6 +17,7 @@ const Privacy = lazy(() => import("./pages/Privacy"));
 const FoodSafety = lazy(() => import("./pages/FoodSafety"));
 const SellerTerms = lazy(() => import("./pages/SellerTerms"));
 const Shipping = lazy(() => import("./pages/Shipping"));
+const Refund = lazy(() => import("./pages/Refund"));
 const Grievance = lazy(() => import("./pages/Grievance"));
 const SellerPrivacy = lazy(() => import("./pages/SellerPrivacy"));
 const SellerMarketingConsent = lazy(() => import("./pages/SellerMarketingConsent"));
@@ -73,6 +74,7 @@ import WhatsAppSupport from "./components/WhatsAppSupport";
           <Route path="/food-safety" element={<FoodSafety />} />
           <Route path="/seller-terms" element={<SellerTerms />} />
           <Route path="/shipping" element={<Shipping />} />
+          <Route path="/refund" element={<Refund />} />
           <Route path="/grievance" element={<Grievance />} />
           <Route path="/seller-privacy" element={<SellerPrivacy />} />
           <Route path="/seller-marketing-consent" element={<SellerMarketingConsent />} />
