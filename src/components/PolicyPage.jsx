@@ -290,6 +290,8 @@ export default function PolicyPage({
 
                       {section.list && <CheckList items={section.list} textClass={styles.text} />}
 
+                      {section.contact && <ContactCards items={section.contact} />}
+
                       <Paragraphs items={section.after} />
 
                       {section.warning && (
@@ -309,7 +311,6 @@ export default function PolicyPage({
                         </div>
                       )}
 
-                      {section.contact && <ContactCards items={section.contact} />}
                     </div>
                   </div>
                 </div>
