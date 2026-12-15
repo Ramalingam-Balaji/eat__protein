@@ -26,7 +26,7 @@ import {
 
 const EFFECTIVE_DATE = "14 December 2026";
 const LAST_UPDATED = "14 December 2026";
-const OPERATOR_NAME = "Manoj Kumar Software Services LLP";
+const OPERATOR_NAME = "Mannschaft Software Services LLP";
 // TODO: replace with the city and district whose courts should have jurisdiction.
 const JURISDICTION_CITY = "[Insert appropriate city and district]";
 const REGISTERED_OFFICE =

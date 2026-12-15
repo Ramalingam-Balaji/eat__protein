@@ -99,20 +99,20 @@ const grievanceSections = [
       "Customers may also approach the appropriate consumer commission or statutory authority.",
     ],
   },
-  {
-    id: "national-consumer-helpline",
-    icon: Landmark,
-    title: "National Consumer Helpline",
-    paragraphs: ["Customers may also use the National Consumer Helpline at:"],
-    details: [
-      {
-        label: "Website",
-        value: "https://consumerhelpline.gov.in",
-        href: "https://consumerhelpline.gov.in",
-      },
-      { label: "Helpline", value: "1915", href: "tel:1915" },
-    ],
-  },
+  // {
+  //   id: "national-consumer-helpline",
+  //   icon: Landmark,
+  //   title: "National Consumer Helpline",
+  //   paragraphs: ["Customers may also use the National Consumer Helpline at:"],
+  //   details: [
+  //     {
+  //       label: "Website",
+  //       value: "https://consumerhelpline.gov.in",
+  //       href: "https://consumerhelpline.gov.in",
+  //     },
+  //     { label: "Helpline", value: "1915", href: "tel:1915" },
+  //   ],
+  // },
   {
     id: "records-and-monitoring",
     icon: ClipboardList,

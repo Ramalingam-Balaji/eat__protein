@@ -20,7 +20,7 @@ import {
 
 const EFFECTIVE_DATE = "14 December 2026";
 const LAST_UPDATED = "14 December 2026";
-const OPERATOR_NAME = "Manoj Kumar Software Services LLP";
+const OPERATOR_NAME = "Mannschaft Software Services LLP";
 const REGISTERED_OFFICE =
   "Mannschaft Infotech, 3rd Floor, Pallaki Enclave, Bapuji Nagar, Kavali, Nellore Dist-524201, Andhra Pradesh, India";
 
