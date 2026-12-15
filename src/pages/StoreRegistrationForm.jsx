@@ -2736,6 +2736,47 @@ function Field({
   );
 }
 
+// ---------- Duplicate mobile number check ----------
+// Phone Number 1 is the store owner's login, so it must not already belong to
+// a registered store. Existing numbers come from two places: each store's
+// contact numbers (/Store/list) and the STORE-role login accounts.
+const STORE_OWNER_ROLE_ID = 4;
+
+const DUPLICATE_PHONE_MESSAGE =
+  "This mobile number is already registered with another store. Please use a different number.";
+
+// Saved numbers are not always clean ("98765 43210", "+919876543210",
+// "9876543210 or 9123456789"), so reduce each one to its last 10 digits.
+function extractMobileNumbers(raw) {
+  if (raw === null || raw === undefined) return [];
+
+  return String(raw)
+    .split(/\s*(?:\bor\b|&|,|\/|;|\|)\s*/i)
+    .map((part) => part.replace(/\D/g, ""))
+    .filter((digits) => digits.length >= 10)
+    .map((digits) => digits.slice(-10));
+}
+
+async function fetchRegisteredMobileNumbers() {
+  const [storesResponse, storeUsersResponse] = await Promise.all([
+    apiRequest("/Store/list"),
+    apiRequest(`/User/listUsers?role=${STORE_OWNER_ROLE_ID}`),
+  ]);
+
+  const numbers = new Set();
+
+  getListFromResponse(storesResponse).forEach((store) => {
+    extractMobileNumbers(store?.contact_one).forEach((n) => numbers.add(n));
+    extractMobileNumbers(store?.contact_two).forEach((n) => numbers.add(n));
+  });
+
+  getListFromResponse(storeUsersResponse).forEach((user) => {
+    extractMobileNumbers(user?.phone).forEach((n) => numbers.add(n));
+  });
+
+  return numbers;
+}
+
 function getListFromResponse(response) {
   if (Array.isArray(response)) return response;
 
@@ -3586,6 +3627,21 @@ function StoreRegistrationFormInner({ mapsConfigured }) {
   const [geocoding, setGeocoding] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
+  // Cached request for the set of mobile numbers already registered.
+  const registeredPhonesRef = useRef(null);
+
+  const loadRegisteredPhones = useCallback((fresh = false) => {
+    if (fresh || !registeredPhonesRef.current) {
+      registeredPhonesRef.current = fetchRegisteredMobileNumbers().catch(
+        (error) => {
+          registeredPhonesRef.current = null; // allow a retry
+          throw error;
+        }
+      );
+    }
+    return registeredPhonesRef.current;
+  }, []);
+
   // Status shown in the map panel: idle | loading | success | error
   const [locationStatus, setLocationStatus] = useState({
     type: "idle",
@@ -4071,6 +4127,32 @@ function StoreRegistrationFormInner({ mapsConfigured }) {
     setForm((previous) => ({ ...previous, [name]: checked }));
     setErrors((previous) => ({ ...previous, [name]: "" }));
   };
+
+  // As soon as a complete mobile number is entered, warn if it is taken.
+  useEffect(() => {
+    const phone = form.phoneOne.replace(/\D/g, "");
+    if (!/^[6-9]\d{9}$/.test(phone)) return undefined;
+
+    let cancelled = false;
+
+    loadRegisteredPhones()
+      .then((registered) => {
+        if (!cancelled && registered.has(phone)) {
+          setErrors((previous) => ({
+            ...previous,
+            phoneOne: DUPLICATE_PHONE_MESSAGE,
+          }));
+        }
+      })
+      .catch((error) => {
+        // Not fatal here: the number is checked again on submit.
+        console.error("Registered mobile number check failed:", error);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [form.phoneOne, loadRegisteredPhones]);
 
   const updateField = (event) => {
     const { name, value } = event.target;
@@ -4669,6 +4751,35 @@ function StoreRegistrationFormInner({ mapsConfigured }) {
       return;
     }
 
+    // Block a mobile number that already belongs to a registered store.
+    // Load a fresh list so a number registered moments ago is caught too.
+    const phoneToCheck = form.phoneOne.replace(/\D/g, "");
+
+    setSubmitting(true);
+    setMessage("");
+
+    try {
+      const registered = await loadRegisteredPhones(true);
+
+      if (registered.has(phoneToCheck)) {
+        setErrors((previous) => ({
+          ...previous,
+          phoneOne: DUPLICATE_PHONE_MESSAGE,
+        }));
+        setMessage(DUPLICATE_PHONE_MESSAGE);
+        setSubmitting(false);
+        document.getElementById("phoneOne")?.focus();
+        return;
+      }
+    } catch (error) {
+      console.error("Registered mobile number check failed:", error);
+      setMessage(
+        "We could not verify whether this mobile number is already registered. Please check your connection and try again."
+      );
+      setSubmitting(false);
+      return;
+    }
+
     const payload = {
       id: "",
       name: form.storeName.trim(),
@@ -4756,6 +4867,9 @@ function StoreRegistrationFormInner({ mapsConfigured }) {
 
       // Step 3: Show the success screen and reset store fields.
       setSuccessStoreId(String(storeId));
+
+      // The number just registered is now taken; reload the list next time.
+      registeredPhonesRef.current = null;
 
       setForm(initialForm);
 
