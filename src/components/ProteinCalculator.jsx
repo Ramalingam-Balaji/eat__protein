@@ -772,17 +772,32 @@
 
 
 import { useState } from "react";
-import { ArrowRight, BarChart3, Heart, Leaf, UserRound } from "lucide-react";
+import {
+  AlertTriangle,
+  ArrowRight,
+  BarChart3,
+  Calculator,
+  Check,
+  Heart,
+  Info,
+  Leaf,
+  ShieldAlert,
+  UserRound,
+} from "lucide-react";
 
 import { LuUserRound, LuBaby } from "react-icons/lu";
-
 import { GiWeightLiftingUp } from "react-icons/gi";
-//import { MdOutlinePregnantWoman } from "react-icons/md";
-import { FaPersonPregnant } from "react-icons/fa6";
-import { FaPersonBreastfeeding } from "react-icons/fa6";
+import { FaPersonPregnant, FaPersonBreastfeeding } from "react-icons/fa6";
 import { FaChild, FaFemale } from "react-icons/fa";
 
 import SectionTag from "./SectionTag";
+import {
+  BODYBUILDER_PROTEIN_FACTOR,
+  ADULT_PROTEIN_FACTOR,
+  LACTATION_STAGES,
+  TRIMESTERS,
+  calculateProtein,
+} from "../utils/proteinCalculator";
 
 const PROFILES = [
   "Adult",
@@ -800,28 +815,31 @@ const PROFILE_ICONS = {
   Bodybuilder: GiWeightLiftingUp,
 };
 
-const PROFILE_PROTEIN_FACTORS = {
-  Adult: 0.8,
-  Kid: 2,
-  "Pregnant Woman": 1.5,
-  "Feeding Mother": 1.5,
-  Bodybuilder: 1.7,
+// Short line under the profile tabs telling the user which rule is used.
+const PROFILE_HINTS = {
+  Adult: `Healthy-weight based · ${ADULT_PROTEIN_FACTOR} g per kg (1.0 g at 60+)`,
+  Kid: "Fixed ICMR-NIN 2020 values by age and gender",
+  "Pregnant Woman": `Weight × ${ADULT_PROTEIN_FACTOR} g per kg + extra for the trimester`,
+  "Feeding Mother": `Weight × ${ADULT_PROTEIN_FACTOR} g per kg + extra for months after delivery`,
+  Bodybuilder: `Training target · ${BODYBUILDER_PROTEIN_FACTOR} g per kg body weight`,
 };
 
-// Gender icons — Boy uses FaChild, Girl uses FaFemale (react-icons/fa)
-const GENDER_ICONS = {
-  Boy: FaChild,
-  Girl: FaFemale,
+const GENDER_OPTIONS = [
+  { id: "Boy", label: "Boy", Icon: FaChild },
+  { id: "Girl", label: "Girl", Icon: FaFemale },
+];
+
+// Age ranges per profile (PDF: children 1-18, adults 19+, body builders 18+).
+const AGE_RANGES = {
+  Adult: { min: 19, max: 100, defaultAge: 25 },
+  Kid: { min: 1, max: 18, defaultAge: 10 },
+  "Pregnant Woman": { min: 18, max: 50, defaultAge: 26 },
+  "Feeding Mother": { min: 18, max: 50, defaultAge: 26 },
+  Bodybuilder: { min: 18, max: 100, defaultAge: 25 },
 };
 
-// Age ranges per profile
-// Kids: 1 to 19, all others: 20 to 100
-const getAgeRange = (selectedProfile) => {
-  if (selectedProfile === "Kid") {
-    return { min: 1, max: 17, defaultAge: 10 };
-  }
-  return { min: 18, max: 100, defaultAge: 25 };
-};
+const getAgeRange = (selectedProfile) =>
+  AGE_RANGES[selectedProfile] ?? AGE_RANGES.Adult;
 
 const BENEFITS = [
   { Icon: UserRound, title: "Understand", subtitle: "Your Body" },
@@ -830,22 +848,97 @@ const BENEFITS = [
   { Icon: Heart, title: "Make Better", subtitle: "Food Choices" },
 ];
 
-const initialResult = {
-  bmi: "--",
-  protein: "--",
-  status: "",
-  calculated: false,
-};
+const formatExtra = (grams) => (grams > 0 ? `+${grams} g` : "No extra");
+
+// A row of selectable cards (gender, trimester, feeding stage).
+function OptionGroup({ title, helper, options, value, onChange, columns = 3 }) {
+  return (
+    <div className="mt-1 rounded-2xl border border-theme-border/60 bg-white p-3 shadow-sm">
+      <div className="flex items-baseline justify-between gap-2">
+        <p className="text-xs font-semibold text-theme-ink-muted">{title}</p>
+        {helper && (
+          <p className="text-[10px] font-medium text-theme-ink-muted/80">
+            {helper}
+          </p>
+        )}
+      </div>
+
+      <div
+        role="radiogroup"
+        aria-label={title}
+        className={`mt-2 grid gap-2 ${columns === 2 ? "grid-cols-2" : "grid-cols-3"}`}
+      >
+        {options.map((option) => {
+          const selected = value === option.id;
+          const Icon = option.Icon;
+
+          return (
+            <button
+              key={option.id}
+              type="button"
+              role="radio"
+              aria-checked={selected}
+              onClick={() => onChange(option.id)}
+              className={`relative flex min-w-0 flex-col items-center justify-center rounded-xl border px-1.5 py-2.5 text-center transition-all duration-200 ${
+                selected
+                  ? "border-theme-primary bg-theme-surface-alt text-theme-primary shadow-sm"
+                  : "border-theme-border bg-white text-theme-ink-muted hover:border-theme-border-strong hover:bg-theme-surface/60"
+              }`}
+            >
+              {selected && (
+                <span className="absolute right-1.5 top-1.5 grid h-4 w-4 place-items-center rounded-full bg-theme-primary text-white">
+                  <Check size={10} strokeWidth={3} />
+                </span>
+              )}
+
+              {Icon ? (
+                <span className="flex items-center gap-2">
+                  <Icon size={18} />
+                  <span className="text-sm font-semibold">{option.label}</span>
+                </span>
+              ) : (
+                <span className="text-[12px] font-bold leading-tight sm:text-sm">
+                  {option.label}
+                </span>
+              )}
+
+              {option.hint && (
+                <span className="mt-0.5 text-[10px] font-medium leading-tight text-theme-ink-muted">
+                  {option.hint}
+                </span>
+              )}
+
+              {option.badge && (
+                <span
+                  className={`mt-1.5 rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                    selected
+                      ? "bg-theme-primary text-white"
+                      : "bg-theme-sparkle-soft text-theme-primary"
+                  }`}
+                >
+                  {option.badge}
+                </span>
+              )}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
 
 export default function BMISection({ showToast }) {
   const [profile, setProfile] = useState("Adult");
-  const [age, setAge] = useState(25);
+  const [age, setAge] = useState(AGE_RANGES.Adult.defaultAge);
   const [heightUnit, setHeightUnit] = useState("cm");
   const [height, setHeight] = useState(170);
   const [weightUnit, setWeightUnit] = useState("kg");
   const [weight, setWeight] = useState(70);
-  const [gender, setGender] = useState("Boy");
-  const [result, setResult] = useState(initialResult);
+  const [gender, setGender] = useState(null);
+  const [trimester, setTrimester] = useState(null);
+  const [lactation, setLactation] = useState(null);
+  const [safetyFlag, setSafetyFlag] = useState(false);
+  const [result, setResult] = useState(null);
 
   const notify = (message) => {
     if (typeof showToast === "function") {
@@ -856,16 +949,13 @@ export default function BMISection({ showToast }) {
   };
 
   const invalidateResult = () => {
-    setResult(initialResult);
+    setResult(null);
   };
 
   const handleProfileChange = (nextProfile) => {
+    if (nextProfile === profile) return;
     setProfile(nextProfile);
-
-    // Reset age to a valid value inside the new profile's age range
-    const { defaultAge } = getAgeRange(nextProfile);
-    setAge(defaultAge);
-
+    setAge(getAgeRange(nextProfile).defaultAge);
     invalidateResult();
   };
 
@@ -886,7 +976,12 @@ export default function BMISection({ showToast }) {
 
     const { min: ageMin, max: ageMax } = getAgeRange(profile);
 
-    if (!Number.isFinite(ageValue) || ageValue < ageMin || ageValue > ageMax) {
+    if (
+      age === "" ||
+      !Number.isFinite(ageValue) ||
+      ageValue < ageMin ||
+      ageValue > ageMax
+    ) {
       notify(
         `For the ${profile} profile, age must be between ${ageMin} and ${ageMax} years.`,
       );
@@ -913,13 +1008,18 @@ export default function BMISection({ showToast }) {
       return false;
     }
 
-    if (weightUnit === "kg" && (weightValue < 10 || weightValue > 209)) {
-      notify("Weight must be between 10 and 209 kg.");
+    if (weightUnit === "kg" && (weightValue < 5 || weightValue > 209)) {
+      notify("Weight must be between 5 and 209 kg.");
       return false;
     }
 
-    if (weightUnit === "lb" && (weightValue < 20 || weightValue > 419)) {
-      notify("Weight must be between 20 and 419 lb.");
+    if (weightUnit === "lb" && (weightValue < 11 || weightValue > 419)) {
+      notify("Weight must be between 11 and 419 lb.");
+      return false;
+    }
+
+    if (profile === "Feeding Mother" && !lactation) {
+      notify("Please select how many months it has been since delivery.");
       return false;
     }
 
@@ -932,54 +1032,18 @@ export default function BMISection({ showToast }) {
     const heightCm = getHeightCm();
     const weightKg = getWeightKg();
 
-    if (
-      !Number.isFinite(heightCm) ||
-      !Number.isFinite(weightKg) ||
-      heightCm <= 0 ||
-      weightKg <= 0
-    ) {
-      notify("Please enter valid height and weight.");
-      return;
-    }
-
-    // BMI = weight in kg / (height in metres)^2
-    const heightM = heightCm / 100;
-    const bmi = weightKg / heightM ** 2;
-
-    let status = "";
-
-    if (bmi < 16) {
-      status = "Very severely underweight";
-    } else if (bmi < 17) {
-      status = "Severely underweight";
-    } else if (bmi < 18.5) {
-      status = "Underweight";
-    } else if (bmi < 25) {
-      status = "Normal";
-    } else if (bmi < 30) {
-      status = "Overweight";
-    }  else if (bmi < 35) {
-      status = "Obese Class I";
-    }  else if (bmi < 40) {
-      status = "Obese Class II";
-    } else {
-      status = "Obese Class III";
-    }
-
-    // Daily protein = weight in kg × profile protein factor
-    const profileFactor = PROFILE_PROTEIN_FACTORS[profile] ?? 1;
-    const protein = Math.max(1, Math.round(weightKg * profileFactor));
-
-    setResult({
-      bmi: bmi.toFixed(1),
-      protein,
-      status,
-      calculated: true,
-    });
-
-    // notify(
-    //   `BMI: ${bmi.toFixed(1)} | Recommended Goal: ${protein}g protein/day 🎯`,
-    // );
+    setResult(
+      calculateProtein({
+        profile,
+        age: Number(age),
+        weightKg,
+        heightCm,
+        gender: profile === "Kid" ? gender : null,
+        trimester: profile === "Pregnant Woman" ? trimester : null,
+        lactation: profile === "Feeding Mother" ? lactation : null,
+        safetyFlag: profile === "Bodybuilder" && safetyFlag,
+      }),
+    );
   };
 
   const handleHeightUnitChange = (nextUnit) => {
@@ -1023,18 +1087,23 @@ export default function BMISection({ showToast }) {
         : "text-theme-ink-muted hover:text-theme-primary"
     }`;
 
-  // Build the age dropdown options dynamically based on the selected profile
   const { min: ageMin, max: ageMax } = getAgeRange(profile);
-  const ageOptions = Array.from(
-    { length: ageMax - ageMin + 1 },
-    (_, index) => ageMin + index,
-  );
+  const ageNumber = Number(age);
+
+  const stepAge = (delta) => {
+    const base = Number.isFinite(ageNumber) && age !== "" ? ageNumber : ageMin;
+    setAge(Math.min(ageMax, Math.max(ageMin, base + delta)));
+    invalidateResult();
+  };
+
+  const calculated = Boolean(result);
+  const hasProtein = calculated && result.protein !== null;
 
   return (
-   <section
-  id="protein-calculator"
-  className="scroll-mt-0 bg-white px-3 py-8 sm:px-5 sm:py-12 lg:py-16"
->
+    <section
+      id="protein-calculator"
+      className="scroll-mt-0 bg-white px-3 py-8 sm:px-5 sm:py-12 lg:py-16"
+    >
       <div className="mx-auto w-full max-w-7xl rounded-3xl border border-theme-border/80 bg-theme-surface p-4 shadow-lg shadow-theme-primary/5 sm:p-6 lg:p-8">
         <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-[45%_50%] lg:gap-7">
           {/* LEFT CONTENT */}
@@ -1048,8 +1117,9 @@ export default function BMISection({ showToast }) {
             </h2>
 
             <p className="mt-3 max-w-[430px] text-base font-medium leading-6 text-theme-ink/85">
-              Get personalized results based on your age, lifestyle and goals.
-              One simple calculator for everyone.
+              Get personalized results based on your age, life stage and goals.
+              One simple calculator for everyone, built on ICMR-NIN 2020
+              guidelines.
             </p>
 
             <div className="mt-5 grid grid-cols-4 gap-1 sm:mt-6 sm:gap-2">
@@ -1080,7 +1150,7 @@ export default function BMISection({ showToast }) {
           {/* CALCULATOR CARD */}
           <div className="mx-auto w-full max-w-[500px] min-w-0 rounded-2xl border border-theme-border/70 bg-white p-3 shadow-lg sm:p-4">
             {/* PROFILE TABS */}
-            <div className="flex items-start justify-center gap-1.5 pb-3 sm:gap-3">
+            <div className="flex items-start justify-center gap-1.5 pb-2 sm:gap-3">
               {PROFILES.map((item) => {
                 const Icon = PROFILE_ICONS[item];
                 const selected = profile === item;
@@ -1116,61 +1186,115 @@ export default function BMISection({ showToast }) {
               })}
             </div>
 
+            {/* WHICH RULE IS USED */}
+            <p className="mb-2 flex items-center justify-center gap-1.5 rounded-xl bg-theme-surface/70 px-3 py-1.5 text-center text-[11px] font-semibold text-theme-primary">
+              <Calculator size={13} className="shrink-0" />
+              {PROFILE_HINTS[profile]}
+            </p>
+
             {/* KID GENDER */}
             {profile === "Kid" && (
-              <div className="mt-2">
-                <p className="mb-2 text-sm font-bold text-theme-ink">
-                  Select Gender
-                </p>
-
-                <div className="grid grid-cols-2 gap-3">
-                  {["Boy", "Girl"].map((item) => {
-                    const selected = gender === item;
-                    const Icon = GENDER_ICONS[item];
-
-                    return (
-                      <button
-                        key={item}
-                        type="button"
-                        onClick={() => {
-                          setGender(item);
-                          invalidateResult();
-                        }}
-                        aria-pressed={selected}
-                        className={`flex items-center justify-center gap-2 rounded-xl border p-3 transition ${
-                          selected
-                            ? "border-theme-primary bg-theme-surface-alt text-theme-primary"
-                            : "border-theme-border text-theme-ink-muted hover:border-theme-border-strong"
-                        }`}
-                      >
-                        <Icon size={19} strokeWidth={1.8} />
-                        <span className="text-sm font-semibold">{item}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
+              <OptionGroup
+                title="Select Gender"
+                helper="Values differ from age 10"
+                options={GENDER_OPTIONS}
+                value={gender}
+                columns={2}
+                onChange={(next) => {
+                  setGender(next);
+                  invalidateResult();
+                }}
+              />
             )}
 
-            {/* AGE — dynamically limited based on selected profile */}
+            {/* PREGNANCY TRIMESTER */}
+            {profile === "Pregnant Woman" && (
+              <OptionGroup
+                title="Select Trimester"
+                helper="Extra protein per day"
+                options={TRIMESTERS.map((t) => ({
+                  id: t.id,
+                  label: t.label,
+                  hint: t.hint,
+                  badge: formatExtra(t.extra),
+                }))}
+                value={trimester}
+                onChange={(next) => {
+                  setTrimester(next);
+                  invalidateResult();
+                }}
+              />
+            )}
 
-            <div className="mt-2 rounded-2xl border border-theme-border/60 bg-white p-3 shadow-sm">
-              <label className="block text-xs font-semibold text-theme-ink-muted">
-                Age (YRS)
+            {/* BREASTFEEDING STAGE */}
+            {profile === "Feeding Mother" && (
+              <OptionGroup
+                title="Months After Delivery"
+                helper="Extra protein per day"
+                options={LACTATION_STAGES.map((s) => ({
+                  id: s.id,
+                  label: s.label,
+                  hint: s.hint,
+                  badge: formatExtra(s.extra),
+                }))}
+                value={lactation}
+                onChange={(next) => {
+                  setLactation(next);
+                  invalidateResult();
+                }}
+              />
+            )}
+
+            {/* BODYBUILDER SAFETY CHECK */}
+            {profile === "Bodybuilder" && (
+              <label
+                className={`mt-1 flex cursor-pointer items-start gap-2.5 rounded-2xl border p-3 shadow-sm transition ${
+                  safetyFlag
+                    ? "border-amber-300 bg-amber-50"
+                    : "border-theme-border/60 bg-white hover:border-theme-border-strong"
+                }`}
+              >
+                <input
+                  type="checkbox"
+                  checked={safetyFlag}
+                  onChange={(event) => {
+                    setSafetyFlag(event.target.checked);
+                    invalidateResult();
+                  }}
+                  className="mt-0.5 h-4 w-4 shrink-0 accent-theme-primary"
+                />
+                <span className="text-xs leading-5 text-theme-ink">
+                  <span className="flex items-center gap-1 font-bold">
+                    <ShieldAlert size={13} className="text-amber-600" />
+                    I have a kidney or liver condition
+                  </span>
+                  <span className="text-theme-ink-muted">
+                    or a doctor has advised me to limit protein. The normal
+                    adult amount will be used instead.
+                  </span>
+                </span>
               </label>
+            )}
+
+            {/* AGE */}
+            <div className="mt-2 rounded-2xl border border-theme-border/60 bg-white p-3 shadow-sm">
+              <div className="flex items-baseline justify-between">
+                <label
+                  htmlFor="calculator-age"
+                  className="block text-xs font-semibold text-theme-ink-muted"
+                >
+                  Age (YRS)
+                </label>
+                <span className="text-[10px] font-medium text-theme-ink-muted/80">
+                  {ageMin}–{ageMax} years
+                </span>
+              </div>
 
               <div className="mt-1.5 flex h-10 items-center overflow-hidden rounded-xl bg-theme-surface/70">
                 <button
                   type="button"
-                  onClick={() => {
-                    const currentIndex = ageOptions.indexOf(Number(age));
-
-                    if (currentIndex > 0) {
-                      setAge(ageOptions[currentIndex - 1]);
-                      invalidateResult();
-                    }
-                  }}
-                  disabled={ageOptions.indexOf(Number(age)) <= 0}
+                  onClick={() => stepAge(-1)}
+                  disabled={age !== "" && ageNumber <= ageMin}
                   className="flex h-full w-11 shrink-0 items-center justify-center text-lg font-semibold text-theme-ink transition hover:bg-theme-surface-alt disabled:cursor-not-allowed disabled:opacity-40"
                   aria-label="Decrease age"
                 >
@@ -1179,39 +1303,22 @@ export default function BMISection({ showToast }) {
 
                 <div className="flex flex-1 items-center justify-center gap-1">
                   <input
+                    id="calculator-age"
                     type="number"
-                    min={ageOptions[0]}
-                    max={ageOptions[ageOptions.length - 1]}
+                    inputMode="numeric"
+                    min={ageMin}
+                    max={ageMax}
                     value={age}
                     onChange={(event) => {
                       const value = event.target.value;
-
-                      if (value === "") {
-                        setAge("");
-                        invalidateResult();
-                        return;
-                      }
-
-                      setAge(Number(value));
+                      setAge(value === "" ? "" : Math.trunc(Number(value)));
                       invalidateResult();
                     }}
                     onBlur={() => {
-                      const minAge = ageOptions[0];
-                      const maxAge = ageOptions[ageOptions.length - 1];
-                      const value = Number(age);
-
-                      if (age === "" || !Number.isFinite(value)) {
-                        setAge(minAge);
+                      if (age === "" || !Number.isFinite(ageNumber)) {
+                        setAge(ageMin);
                       } else {
-                        const nearestAge = ageOptions.reduce(
-                          (previous, current) =>
-                            Math.abs(current - value) <
-                            Math.abs(previous - value)
-                              ? current
-                              : previous,
-                        );
-
-                        setAge(Math.min(maxAge, Math.max(minAge, nearestAge)));
+                        setAge(Math.min(ageMax, Math.max(ageMin, ageNumber)));
                       }
                     }}
                     className="w-16 appearance-none border-0 bg-transparent p-0 text-center text-sm font-semibold text-theme-ink outline-none focus:ring-0"
@@ -1221,20 +1328,8 @@ export default function BMISection({ showToast }) {
 
                 <button
                   type="button"
-                  onClick={() => {
-                    const currentIndex = ageOptions.indexOf(Number(age));
-
-                    if (
-                      currentIndex >= 0 &&
-                      currentIndex < ageOptions.length - 1
-                    ) {
-                      setAge(ageOptions[currentIndex + 1]);
-                      invalidateResult();
-                    }
-                  }}
-                  disabled={
-                    ageOptions.indexOf(Number(age)) >= ageOptions.length - 1
-                  }
+                  onClick={() => stepAge(1)}
+                  disabled={age !== "" && ageNumber >= ageMax}
                   className="flex h-full w-11 shrink-0 items-center justify-center text-lg font-semibold text-theme-ink transition hover:bg-theme-surface-alt disabled:cursor-not-allowed disabled:opacity-40"
                   aria-label="Increase age"
                 >
@@ -1253,6 +1348,7 @@ export default function BMISection({ showToast }) {
 
                 <input
                   type="number"
+                  inputMode="decimal"
                   min={heightUnit === "cm" ? 50 : 2}
                   max={heightUnit === "cm" ? 249 : 11.9}
                   step={heightUnit === "cm" ? 1 : 0.1}
@@ -1292,9 +1388,10 @@ export default function BMISection({ showToast }) {
 
                 <input
                   type="number"
-                  min={weightUnit === "kg" ? 10 : 20}
+                  inputMode="decimal"
+                  min={weightUnit === "kg" ? 5 : 11}
                   max={weightUnit === "kg" ? 209 : 419}
-                  step="1"
+                  step="0.1"
                   value={weight}
                   onChange={(event) => {
                     setWeight(event.target.value);
@@ -1332,17 +1429,17 @@ export default function BMISection({ showToast }) {
                 </p>
 
                 <p className="mt-2 text-2xl font-extrabold text-theme-primary">
-                  {result.bmi}
+                  {calculated ? result.bmi.toFixed(1) : "--"}
                 </p>
 
                 <span
-                  className={`mt-1 rounded-full px-2 py-1 text-[9px] font-bold uppercase tracking-wide ${
-                    result.calculated
+                  className={`mt-1 rounded-full px-2 py-1 text-[9px] font-bold uppercase leading-3 tracking-wide ${
+                    calculated
                       ? "bg-theme-sparkle-soft text-theme-primary"
                       : "bg-theme-surface text-theme-ink-muted"
                   }`}
                 >
-                  {result.calculated ? result.status : "--"}
+                  {calculated ? result.bmiClass : "--"}
                 </span>
               </div>
 
@@ -1355,14 +1452,53 @@ export default function BMISection({ showToast }) {
                 </p>
 
                 <p className="mt-2 text-2xl font-extrabold text-theme-accent">
-                  {result.calculated ? `${result.protein}g` : "--"}
+                  {hasProtein ? `${result.protein}g` : "--"}
                 </p>
 
-                <p className="mt-1 text-[9px] leading-3 text-theme-ink-muted">
-                  Recommended daily need
+                <p className="mt-1 text-[9px] font-semibold leading-3 text-theme-ink-muted">
+                  {calculated ? result.label : "Recommended daily need"}
                 </p>
               </div>
             </div>
+
+            {/* HOW IT WAS CALCULATED */}
+            {calculated && (
+              <div className="mt-2 space-y-2" aria-live="polite">
+                <div className="flex items-start gap-2 rounded-xl border border-theme-border/60 bg-theme-surface/60 px-3 py-2 text-[11px] leading-4 text-theme-ink">
+                  <Info size={14} className="mt-0.5 shrink-0 text-theme-primary" />
+                  <p>
+                    <span className="font-bold text-theme-primary">
+                      How we calculated:{" "}
+                    </span>
+                    {result.breakdown}
+                    {hasProtein && (
+                      <>
+                        {" "}= <span className="font-bold">{result.protein} g/day</span>
+                      </>
+                    )}
+                    {result.bmiNote && (
+                      <span className="block text-theme-ink-muted">
+                        {result.bmiNote}
+                      </span>
+                    )}
+                  </p>
+                </div>
+
+                {result.reviewReasons.length > 0 && (
+                  <div className="flex items-start gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-[11px] leading-4 text-amber-900">
+                    <AlertTriangle size={14} className="mt-0.5 shrink-0 text-amber-600" />
+                    <div>
+                      <p className="font-bold">Please check with a dietitian</p>
+                      <ul className="mt-0.5 list-disc pl-4">
+                        {result.reviewReasons.map((reason) => (
+                          <li key={reason}>{reason}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
 
             {/* CALCULATE BUTTON */}
             <button
@@ -1375,8 +1511,9 @@ export default function BMISection({ showToast }) {
             </button>
 
             <p className="mt-2 text-center text-[10px] leading-4 text-theme-ink-muted">
-              Results are estimates. Consult a qualified healthcare professional
-              for personalized medical or nutrition advice.
+              Results are estimates based on ICMR-NIN RDA 2020. Consult a
+              qualified healthcare professional for personalized medical or
+              nutrition advice.
             </p>
           </div>
         </div>

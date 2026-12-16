@@ -1,4 +1,4 @@
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, Navigate, Link, useLocation } from "react-router-dom";
 import { lazy, Suspense, useState } from "react";
 import Home from "./pages/Home";
 import WebsiteLoader from "./components/WebsiteLoader";
@@ -30,6 +30,67 @@ function PageFallback() {
   );
 }
 
+// Policy pages are opened directly from the mobile app, so they skip the logo
+// animation and show the page straight away.
+const POLICY_PATHS = [
+  "/terms",
+  "/privacy",
+  "/food-safety",
+  "/seller-terms",
+  "/shipping",
+  "/refund",
+  "/grievance",
+  "/seller-privacy",
+  "/seller-marketing-consent",
+];
+
+// Removes stray characters a copied or mistyped link can carry at the end,
+// e.g. "/shipping'" or "/shipping%22/" -> "/shipping".
+function cleanPath(pathname) {
+  let cleaned = pathname;
+  let previous;
+  do {
+    previous = cleaned;
+    cleaned = cleaned
+      .replace(/(?:%27|%22|%60|['"`\s]|%20)+$/i, "")
+      .replace(/\/+$/, "");
+  } while (cleaned !== previous);
+  return (cleaned || "/").toLowerCase();
+}
+
+const isPolicyPath = (pathname) => POLICY_PATHS.includes(cleanPath(pathname));
+
+// Unknown address: fix a link with stray characters, otherwise say the page
+// was not found instead of showing an empty page.
+function UnknownRoute() {
+  const location = useLocation();
+  const cleaned = cleanPath(location.pathname);
+
+  if (cleaned !== location.pathname) {
+    return (
+      <Navigate
+        to={{ pathname: cleaned, search: location.search, hash: location.hash }}
+        replace
+      />
+    );
+  }
+
+  return (
+    <div className="flex min-h-[60vh] flex-col items-center justify-center px-6 text-center">
+      <h1 className="text-2xl font-bold text-theme-ink">Page not found</h1>
+      <p className="mt-2 text-theme-ink/70">
+        The page you are looking for does not exist or has moved.
+      </p>
+      <Link
+        to="/"
+        className="mt-6 rounded-xl bg-theme-accent px-5 py-2.5 font-semibold text-white"
+      >
+        Go to Home
+      </Link>
+    </div>
+  );
+}
+
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import ScrollManager from "./components/ScrollManager";
@@ -37,7 +98,10 @@ import ScrollManager from "./components/ScrollManager";
 import WhatsAppSupport from "./components/WhatsAppSupport";
 
   export default function AppRoutes() {
-  const [isLoading, setIsLoading] = useState(true);
+  // Show the logo animation only when the site is not opened on a policy page.
+  const [isLoading, setIsLoading] = useState(
+    () => !isPolicyPath(window.location.pathname)
+  );
 
   return (
     <div className="flex min-h-screen w-full min-w-0 flex-col bg-white">
@@ -78,6 +142,8 @@ import WhatsAppSupport from "./components/WhatsAppSupport";
           <Route path="/grievance" element={<Grievance />} />
           <Route path="/seller-privacy" element={<SellerPrivacy />} />
           <Route path="/seller-marketing-consent" element={<SellerMarketingConsent />} />
+
+          <Route path="*" element={<UnknownRoute />} />
         </Routes>
         </Suspense>
       </main>

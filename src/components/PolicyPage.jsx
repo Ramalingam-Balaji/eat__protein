@@ -1,3 +1,4 @@
+import { useLayoutEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ArrowLeft, CheckCircle2, AlertTriangle } from "lucide-react";
 
@@ -138,6 +139,13 @@ export default function PolicyPage({
   const navigate = useNavigate();
   // Set when the page was opened from the store registration form.
   const fromRegistration = Boolean(location.state?.fromRegistration);
+
+  // Always open a policy page at the top (also when opened from the app or
+  // after a reload), unless the link points at a section with #id.
+  useLayoutEffect(() => {
+    if (location.hash) return;
+    window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+  }, [location.pathname, location.hash]);
 
   const numbered = sections.map((section, idx) => ({
     ...section,
