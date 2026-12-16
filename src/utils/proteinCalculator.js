@@ -88,7 +88,6 @@ function adultProtein(weightKg, bmi, age) {
  * @param {"Boy"|"Girl"|null} [input.gender]      kids only
  * @param {1|2|3|null} [input.trimester]           pregnant only
  * @param {"0-6"|"7-12"|"12+"|null} [input.lactation] feeding mother only
- * @param {boolean} [input.safetyFlag]             bodybuilder: kidney/liver disease or advised protein limit
  */
 export function calculateProtein(input) {
   const { profile, age, weightKg, heightCm } = input;
@@ -177,19 +176,10 @@ export function calculateProtein(input) {
       bmiClass = adultBmiClass(bmi);
       bmiNote = "BMI can read high for muscular builds, as it does not separate muscle from fat.";
 
-      if (input.safetyFlag) {
-        const adult = adultProtein(weightKg, bmi, age);
-        grams = adult.grams;
-        breakdown = `${adult.breakdown} (normal adult rule because of the health condition)`;
-        reviewReasons.push(
-          "Kidney/liver condition or advised protein limit: please confirm with your doctor."
-        );
-      } else {
-        const shownWeight = round1(weightKg);
-        grams = shownWeight * BODYBUILDER_PROTEIN_FACTOR;
-        breakdown = `${shownWeight} kg × ${BODYBUILDER_PROTEIN_FACTOR} g/kg (sports target, not an RDA)`;
-        label = "Training target";
-      }
+      const shownWeight = round1(weightKg);
+      grams = shownWeight * BODYBUILDER_PROTEIN_FACTOR;
+      breakdown = `${shownWeight} kg × ${BODYBUILDER_PROTEIN_FACTOR} g/kg (sports target, not an RDA)`;
+      label = "Training target";
       break;
     }
 

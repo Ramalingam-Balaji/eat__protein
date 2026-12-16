@@ -781,7 +781,6 @@ import {
   Heart,
   Info,
   Leaf,
-  ShieldAlert,
   UserRound,
 } from "lucide-react";
 
@@ -937,7 +936,6 @@ export default function BMISection({ showToast }) {
   const [gender, setGender] = useState(null);
   const [trimester, setTrimester] = useState(null);
   const [lactation, setLactation] = useState(null);
-  const [safetyFlag, setSafetyFlag] = useState(false);
   const [result, setResult] = useState(null);
 
   const notify = (message) => {
@@ -1041,7 +1039,6 @@ export default function BMISection({ showToast }) {
         gender: profile === "Kid" ? gender : null,
         trimester: profile === "Pregnant Woman" ? trimester : null,
         lactation: profile === "Feeding Mother" ? lactation : null,
-        safetyFlag: profile === "Bodybuilder" && safetyFlag,
       }),
     );
   };
@@ -1243,37 +1240,6 @@ export default function BMISection({ showToast }) {
                   invalidateResult();
                 }}
               />
-            )}
-
-            {/* BODYBUILDER SAFETY CHECK */}
-            {profile === "Bodybuilder" && (
-              <label
-                className={`mt-1 flex cursor-pointer items-start gap-2.5 rounded-2xl border p-3 shadow-sm transition ${
-                  safetyFlag
-                    ? "border-amber-300 bg-amber-50"
-                    : "border-theme-border/60 bg-white hover:border-theme-border-strong"
-                }`}
-              >
-                <input
-                  type="checkbox"
-                  checked={safetyFlag}
-                  onChange={(event) => {
-                    setSafetyFlag(event.target.checked);
-                    invalidateResult();
-                  }}
-                  className="mt-0.5 h-4 w-4 shrink-0 accent-theme-primary"
-                />
-                <span className="text-xs leading-5 text-theme-ink">
-                  <span className="flex items-center gap-1 font-bold">
-                    <ShieldAlert size={13} className="text-amber-600" />
-                    I have a kidney or liver condition
-                  </span>
-                  <span className="text-theme-ink-muted">
-                    or a doctor has advised me to limit protein. The normal
-                    adult amount will be used instead.
-                  </span>
-                </span>
-              </label>
             )}
 
             {/* AGE */}
