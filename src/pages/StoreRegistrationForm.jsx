@@ -5625,7 +5625,7 @@ function StoreRegistrationFormInner({ mapsConfigured }) {
                                           </button>
                                         </div>
                   
-                                        <div className="relative h-[340px] w-full sm:h-[420px] lg:h-[calc(100vh-260px)] lg:min-h-[420px] lg:max-h-[640px]">
+                                        <div className="relative h-[340px] w-full sm:h-[420px] lg:h-[calc(100vh/var(--app-zoom,1)_-_260px)] lg:min-h-[420px] lg:max-h-[640px]">
                                           {/* Floating status over the map */}
                                           {locationStatus.type !== "idle" && (
                                             <div

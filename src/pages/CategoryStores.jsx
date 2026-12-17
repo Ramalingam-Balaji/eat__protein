@@ -40,7 +40,7 @@ export default function CategoryStores() {
 
   if (!category) {
     return (
-      <main className="flex min-h-[60vh] flex-col items-center justify-center bg-theme-surface px-5 text-center">
+      <main className="flex min-h-[calc(60vh/var(--app-zoom,1))] flex-col items-center justify-center bg-theme-surface px-5 text-center">
         <Leaf size={44} className="text-theme-primary" />
         <h1 className="mt-4 text-3xl font-extrabold text-theme-ink">
           Category not found

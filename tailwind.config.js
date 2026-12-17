@@ -2,7 +2,22 @@
 export default {
   content: ["./index.html", "./src/**/*.{js,jsx}"],
   theme: {
+    // Laptop and desktop screens (1024px and wider) are scaled to look exactly
+    // like the 1440px design (see the zoom script in index.html), so they all
+    // use the same "xl" layout. 2xl only kicks in above the 1920px zoom cap.
+    screens: {
+      sm: "640px",
+      md: "768px",
+      lg: "1024px",
+      xl: "1024px",
+      "2xl": "1921px",
+    },
     extend: {
+      // h-screen / min-h-screen / max-h-screen must fill the real screen even
+      // while the laptop zoom is applied, so undo the zoom on 100vh.
+      height: { screen: "calc(100vh / var(--app-zoom, 1))" },
+      minHeight: { screen: "calc(100vh / var(--app-zoom, 1))" },
+      maxHeight: { screen: "calc(100vh / var(--app-zoom, 1))" },
       fontFamily: {
         sans: [
           '"Manrope"',

@@ -24,7 +24,7 @@ const SellerMarketingConsent = lazy(() => import("./pages/SellerMarketingConsent
 
 function PageFallback() {
   return (
-    <div className="flex min-h-[60vh] items-center justify-center" aria-busy="true">
+    <div className="flex min-h-[calc(60vh/var(--app-zoom,1))] items-center justify-center" aria-busy="true">
       <span className="h-10 w-10 animate-spin rounded-full border-4 border-theme-primary/20 border-t-theme-primary" />
     </div>
   );
@@ -76,7 +76,7 @@ function UnknownRoute() {
   }
 
   return (
-    <div className="flex min-h-[60vh] flex-col items-center justify-center px-6 text-center">
+    <div className="flex min-h-[calc(60vh/var(--app-zoom,1))] flex-col items-center justify-center px-6 text-center">
       <h1 className="text-2xl font-bold text-theme-ink">Page not found</h1>
       <p className="mt-2 text-theme-ink/70">
         The page you are looking for does not exist or has moved.

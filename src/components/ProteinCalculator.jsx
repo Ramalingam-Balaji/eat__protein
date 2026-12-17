@@ -790,6 +790,7 @@ import { FaPersonPregnant, FaPersonBreastfeeding } from "react-icons/fa6";
 import { FaChild, FaFemale } from "react-icons/fa";
 
 import SectionTag from "./SectionTag";
+import CalculatorIllustration from "./CalculatorIllustration";
 import {
   BODYBUILDER_PROTEIN_FACTOR,
   ADULT_PROTEIN_FACTOR,
@@ -1104,8 +1105,16 @@ export default function BMISection({ showToast }) {
       <div className="mx-auto w-full max-w-7xl rounded-3xl border border-theme-border/80 bg-theme-surface p-4 shadow-lg shadow-theme-primary/5 sm:p-6 lg:p-8">
         <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-[45%_50%] lg:gap-7">
           {/* LEFT CONTENT */}
-          <div className="min-w-0">
-            <SectionTag>Personalized Nutrition Insights</SectionTag>
+          <div className="flex min-w-0 flex-col">
+            {/* How-to illustration. Fixed height (sized to match the Kid
+                profile's calculator), so it never changes with the profile. */}
+            <div className="relative mb-5 h-[220px] shrink-0 overflow-hidden rounded-3xl border border-theme-border/70 bg-gradient-to-br from-theme-surface-alt to-theme-surface shadow-sm sm:h-[260px] lg:h-[262px]">
+              <CalculatorIllustration className="absolute inset-0 h-full w-full" />
+            </div>
+
+            <div className="self-start">
+              <SectionTag>Personalized Nutrition Insights</SectionTag>
+            </div>
 
             <h2 className="mt-4 text-[28px] font-bold leading-[1.12] tracking-tight text-theme-primary sm:text-[34px]">
               Know Your Protein Need
@@ -1145,7 +1154,7 @@ export default function BMISection({ showToast }) {
           </div>
 
           {/* CALCULATOR CARD */}
-          <div className="mx-auto w-full max-w-[500px] min-w-0 rounded-2xl border border-theme-border/70 bg-white p-3 shadow-lg sm:p-4">
+          <div className="mx-auto flex w-full max-w-[500px] min-w-0 flex-col rounded-2xl border border-theme-border/70 bg-white p-3 shadow-lg sm:p-4">
             {/* PROFILE TABS */}
             <div className="flex items-start justify-center gap-1.5 pb-2 sm:gap-3">
               {PROFILES.map((item) => {
@@ -1467,6 +1476,7 @@ export default function BMISection({ showToast }) {
             )}
 
             {/* CALCULATE BUTTON */}
+            <div className="pt-1">
             <button
               type="button"
               onClick={handleCalculate}
@@ -1481,6 +1491,7 @@ export default function BMISection({ showToast }) {
               qualified healthcare professional for personalized medical or
               nutrition advice.
             </p>
+            </div>
           </div>
         </div>
       </div>

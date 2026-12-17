@@ -400,6 +400,7 @@ import { Menu, X, Download } from "lucide-react";
 import myLogo from "../assets/navbar.webp";
 import { navItems, appPromoItem } from "../data/navItems";
 import { ACTIVE_THEME } from "../theme/theme";
+import { scrollToSection as scrollToHomeSection } from "../utils/scrollToSection";
 
 export default function Navbar() {
   const navigate = useNavigate();
@@ -407,29 +408,10 @@ export default function Navbar() {
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  // Scroll to a section while accounting for the sticky navbar.
+  // Scroll to a Home section below the sticky navbar (shared helper keeps
+  // it aligned if the page shifts while scrolling).
   const scrollToSection = useCallback((target) => {
-    if (!target) return;
-
-    const section = document.getElementById(target);
-
-    if (!section) {
-      console.warn(`Navbar: Section with id "${target}" was not found.`);
-      return;
-    }
-
-    const header = document.querySelector("header");
-    const headerHeight = header?.getBoundingClientRect().height ?? 0;
-
-    const sectionTop =
-      section.getBoundingClientRect().top +
-      window.scrollY -
-      headerHeight;
-
-    window.scrollTo({
-      top: Math.max(0, sectionTop),
-      behavior: "smooth",
-    });
+    scrollToHomeSection(target, { smooth: true });
   }, []);
 
   // Navigate to a separate page.
@@ -505,45 +487,9 @@ const handleSectionClick = useCallback(
     [handleRouteClick, handleSectionClick]
   );
 
- // Complete section navigation after returning to Home.
-useEffect(() => {
-  const target = location.state?.scrollTo;
+  // Arriving on Home from another page with { scrollTo } is handled by
+  // ScrollManager, so there is no second scroll here.
 
-  if (location.pathname !== "/" || !target) return;
-
-  let frame1;
-  let frame2;
-
-  const timeout = window.setTimeout(() => {
-    frame1 = requestAnimationFrame(() => {
-      frame2 = requestAnimationFrame(() => {
-        scrollToSection(target);
-
-        navigate("/", {
-          replace: true,
-          state: {},
-        });
-      });
-    });
-  }, 100);
-
-  return () => {
-    window.clearTimeout(timeout);
-
-    if (frame1 !== undefined) {
-      cancelAnimationFrame(frame1);
-    }
-
-    if (frame2 !== undefined) {
-      cancelAnimationFrame(frame2);
-    }
-  };
-}, [
-  location.pathname,
-  location.state,
-  navigate,
-  scrollToSection,
-]);
   // Close the mobile menu after changing pages.
   useEffect(() => {
     setMobileMenuOpen(false);

@@ -1,6 +1,3 @@
-import { useEffect } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
-
 import HeroSection from "../components/HeroSection";
 import ProteinCalculator from "../components/ProteinCalculator";
 import FoodCategories from "../components/FoodCategories";
@@ -13,46 +10,8 @@ import ProteinPacks from "../components/ProteinPacks";
 //import Refer from "../components/Refer";
 
 export default function Home() {
-  const location = useLocation();
-  const navigate = useNavigate();
-
-  useEffect(() => {
-    const target = location.state?.scrollTo;
-
-    if (!target) return;
-
-    const timer = requestAnimationFrame(() => {
-      document.getElementById(target)?.scrollIntoView({
-        behavior: "smooth",
-        block: "start",
-      });
-
-      window.history.replaceState({}, document.title, window.location.pathname);
-    });
-
-    return () => cancelAnimationFrame(timer);
-  }, [location]);
-
-  useEffect(() => {
-    const sectionId = location.state?.scrollTo;
-
-    if (!sectionId) return;
-
-    const frame = requestAnimationFrame(() => {
-      document.getElementById(sectionId)?.scrollIntoView({
-        behavior: "smooth",
-        block: "start",
-      });
-
-      // Clear the scroll request after handling it.
-      navigate("/", {
-        replace: true,
-        state: null,
-      });
-    });
-
-    return () => cancelAnimationFrame(frame);
-  }, [location.state, navigate]);
+  // Arriving here with { state: { scrollTo: "<section id>" } } is handled by
+  // ScrollManager (one place, so scrolls do not fight each other).
 
   return (
     <div className="min-h-screen bg-white text-protein-text">

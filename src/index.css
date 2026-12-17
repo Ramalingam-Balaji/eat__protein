@@ -222,7 +222,8 @@ body {
 
 #root {
   width: 100%;
-  min-height: 100vh;
+  /* divided by the laptop zoom (index.html) so it still fills the screen */
+  min-height: calc(100vh / var(--app-zoom, 1));
   margin: 0;
   padding: 0;
   isolation: isolate;

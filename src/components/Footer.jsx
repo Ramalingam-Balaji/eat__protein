@@ -243,6 +243,7 @@ import { navItems } from "../data/navItems";
 import { ACTIVE_THEME } from "../theme/theme";
 import myLogo from "../assets/footer.webp";
 import { FaWhatsapp } from "react-icons/fa";
+import { scrollToSection } from "../utils/scrollToSection";
 
 import appStore from "../assets/images/app-store.png";
 import googlePlay from "../assets/images/google-play.png";
@@ -265,64 +266,20 @@ export default function Footer() {
   const location = useLocation();
   const navigate = useNavigate();
 
-  // Scroll to the exact beginning of a section below the sticky navbar.
-  const scrollToSection = (target) => {
+  // Footer links to Home sections. From another page, ScrollManager does the
+  // scrolling after Home has loaded; on Home, scroll there directly.
+  const goTo = (target) => {
     if (!target) return;
 
-    const section = document.getElementById(target);
-
-    if (!section) {
-      console.warn(`Section with ID "${target}" was not found.`);
+    if (location.pathname !== "/") {
+      navigate("/", {
+        state: { scrollTo: target },
+      });
       return;
     }
 
-    const navbar = document.querySelector("header");
-    const navbarHeight = navbar?.getBoundingClientRect().height ?? 0;
-
-    const targetPosition =
-      window.scrollY +
-      section.getBoundingClientRect().top -
-      navbarHeight;
-
-    window.scrollTo({
-      top: Math.max(0, targetPosition),
-      behavior: "smooth",
-    });
+    scrollToSection(target, { smooth: true });
   };
-
-  // Handle links from the footer on the home page or another route.
-  
-const goTo = (target) => {
-  if (!target) return;
-
-  if (location.pathname !== "/") {
-    navigate("/", {
-      state: { scrollTo: target },
-    });
-
-    return;
-  }
-
-  const section = document.getElementById(target);
-
-  if (!section) {
-    console.warn(`Footer: Section "${target}" was not found.`);
-    return;
-  }
-
-  const navbar = document.querySelector("header");
-  const navbarHeight = navbar?.getBoundingClientRect().height ?? 0;
-
-  const sectionTop =
-    window.scrollY +
-    section.getBoundingClientRect().top -
-    navbarHeight;
-
-  window.scrollTo({
-    top: Math.max(0, sectionTop),
-    behavior: "smooth",
-  });
-};
 
 
   return (

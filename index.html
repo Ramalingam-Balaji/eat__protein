@@ -10,6 +10,29 @@
       content="EatProtein - Healthy Food, Fit Life, Better You"
     />
 
+    <!--
+      Laptop/desktop scaling: every screen from 1024px to 1920px wide shows the
+      site exactly as it looks at 1440px, scaled up or down to fit.
+      Runs before the page renders so there is no jump. --app-zoom is used in
+      index.css to keep full-screen heights (100vh) correct while zoomed.
+    -->
+    <script>
+      (function () {
+        var DESIGN_WIDTH = 1440;
+        var MIN_WIDTH = 1024;
+        var MAX_WIDTH = 1920;
+        var root = document.documentElement;
+        function applyZoom() {
+          var width = window.innerWidth;
+          var zoom = width >= MIN_WIDTH ? Math.min(width, MAX_WIDTH) / DESIGN_WIDTH : 1;
+          root.style.zoom = zoom === 1 ? "" : String(zoom);
+          root.style.setProperty("--app-zoom", String(zoom));
+        }
+        applyZoom();
+        window.addEventListener("resize", applyZoom);
+      })();
+    </script>
+
     <title>EatProtein | Healthy Food • Fit Life • Better You</title>
 
     <!-- Google Fonts -->

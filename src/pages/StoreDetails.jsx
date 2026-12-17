@@ -2404,7 +2404,7 @@ function StoreDetails() {
 
   if (!store) {
     return (
-      <main className="flex min-h-[60vh] items-center justify-center bg-theme-surface px-4">
+      <main className="flex min-h-[calc(60vh/var(--app-zoom,1))] items-center justify-center bg-theme-surface px-4">
         <div className="max-w-md rounded-2xl border border-theme-border/60 bg-white p-8 text-center shadow-sm">
           <ShoppingBasket
             size={42}
