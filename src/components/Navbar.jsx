@@ -505,7 +505,7 @@ const handleSectionClick = useCallback(
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-theme-border/70 bg-white shadow-sm">
-      <nav className="mx-auto flex min-h-[76px] w-full max-w-[1450px] items-center justify-between gap-3 px-4 py-2 sm:px-5 sm:py-2.5 lg:px-6 2xl:px-8">
+      <nav className="mx-auto flex min-h-[68px] w-full max-w-[1450px] items-center justify-between gap-3 px-4 py-2 sm:px-5 sm:py-2.5 lg:px-6 2xl:px-8">
         {/* Logo with required clear space and excess vertical PNG margin trimmed */}
         <button
           type="button"
@@ -513,7 +513,7 @@ const handleSectionClick = useCallback(
           className="shrink-0 rounded-xl px-1.5 py-1"
           aria-label="Go to Home"
         >
-          <span className="relative block h-14 w-[192px] overflow-hidden sm:h-[66px] sm:w-[228px] lg:h-[76px] lg:w-[264px]">
+          <span className="relative block h-12 w-[164px] overflow-hidden sm:h-[54px] sm:w-[186px] lg:h-[60px] lg:w-[208px]">
             <img
   src={myLogo}
   alt="My Logo"
@@ -560,7 +560,7 @@ const handleSectionClick = useCallback(
 
       {/* Mobile and tablet navigation */}
       {mobileMenuOpen && (
-        <div className="max-h-[calc(100dvh-76px)] overflow-y-auto border-t border-theme-border bg-white px-4 py-4 shadow-lg sm:px-5 xl:hidden">
+        <div className="max-h-[calc(100dvh-68px)] overflow-y-auto border-t border-theme-border bg-white px-4 py-4 shadow-lg sm:px-5 xl:hidden">
           <div className="mx-auto flex w-full max-w-[1450px] flex-col gap-1">
             {navItems.map((item) => (
               <button
