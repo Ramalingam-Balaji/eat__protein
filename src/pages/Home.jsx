@@ -1,5 +1,6 @@
 import HeroSection from "../components/HeroSection";
 import ProteinCalculator from "../components/ProteinCalculator";
+import FamilyProteinPlanner from "../components/FamilyProteinPlanner";
 import FoodCategories from "../components/FoodCategories";
 import AppPromo from "../components/AppPromo";
 import HowItWorks from "../components/HowItWorks";
@@ -22,6 +23,10 @@ export default function Home() {
 
         <section id="protein-calculator" className="scroll-mt-24">
           <ProteinCalculator />
+        </section>
+
+        <section id="family-protein-planner" className="scroll-mt-24">
+          <FamilyProteinPlanner />
         </section>
         <WhyChooseEatProtein />
 

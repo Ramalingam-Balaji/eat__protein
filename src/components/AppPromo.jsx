@@ -3,9 +3,11 @@ import SectionTag from "./SectionTag";
 
 export default function AppPromo() {
   return (
-    <section id="app-promo" className="scroll-mt-20 bg-theme-surface px-5">
-      <div className="mx-auto grid max-w-[1400px] items-center overflow-hidden rounded-2xl lg:grid-cols-[48%_52%]">
-        <div className="px-1 py-5 lg:px-4">
+    <section id="app-promo" className="scroll-mt-20 bg-white px-3 pb-6 sm:px-5 sm:pb-8 lg:pb-10">
+      {/* Same container as the Family Protein Planner section. No bottom
+          padding, so the phones sit on the container's bottom edge. */}
+      <div className="relative mx-auto grid w-full max-w-7xl items-center overflow-hidden rounded-3xl border border-theme-border/80 bg-gradient-to-br from-theme-surface via-white to-theme-sparkle-soft px-5 shadow-lg shadow-theme-primary/5 sm:px-8 lg:grid-cols-[48%_52%] lg:px-10">
+        <div className="py-6 sm:py-8 lg:py-10">
           <SectionTag>EatProtein App</SectionTag>
           <h2 className="mt-3 text-[28px] font-bold leading-[1.1] text-theme-ink sm:text-[34px]">
             Your Nutrition Companion
@@ -50,13 +52,14 @@ export default function AppPromo() {
             </a>
           </div>
         </div>
-        <div className="relative h-[160px] md:h-[350px]">
+        <div className="relative h-[240px] pt-4 sm:h-[300px] md:h-[350px]">
+          {/* Phones only (transparent background), sitting on the section edge */}
           <img
-            src="/assets/app-phones.webp"
+            src="/assets/app-phones-cutout.webp"
             alt="EatProtein mobile app"
             loading="lazy"
             decoding="async"
-            className="absolute bottom-0 right-0 h-full w-full object-cover object-left"
+            className="absolute bottom-0 left-1/2 h-[calc(100%-1rem)] w-auto max-w-none -translate-x-1/2 object-contain drop-shadow-[0_20px_30px_rgb(0_75_69/0.18)]"
           />
         </div>
       </div>

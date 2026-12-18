@@ -790,7 +790,8 @@ import { FaPersonPregnant, FaPersonBreastfeeding } from "react-icons/fa6";
 import { FaChild, FaFemale } from "react-icons/fa";
 
 import SectionTag from "./SectionTag";
-import CalculatorIllustration from "./CalculatorIllustration";
+// Image lives in public/assets.
+const CALCULATOR_IMAGE = "/assets/Protein-Packed.png";
 import {
   BODYBUILDER_PROTEIN_FACTOR,
   ADULT_PROTEIN_FACTOR,
@@ -1100,26 +1101,22 @@ export default function BMISection({ showToast }) {
   return (
     <section
       id="protein-calculator"
-      className="scroll-mt-0 bg-white px-3 py-8 sm:px-5 sm:py-12 lg:py-16"
+      className="scroll-mt-0 bg-white px-3 pb-4 pt-8 sm:px-5 sm:pb-5 sm:pt-12 lg:pb-6 lg:pt-16"
     >
       <div className="mx-auto w-full max-w-7xl rounded-3xl border border-theme-border/80 bg-theme-surface p-4 shadow-lg shadow-theme-primary/5 sm:p-6 lg:p-8">
         <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-[45%_50%] lg:gap-7">
           {/* LEFT CONTENT */}
           <div className="flex min-w-0 flex-col">
-            {/* How-to illustration. Fixed height (sized to match the Kid
-                profile's calculator), so it never changes with the profile. */}
-            <div className="relative mb-5 h-[220px] shrink-0 overflow-hidden rounded-3xl border border-theme-border/70 bg-gradient-to-br from-theme-surface-alt to-theme-surface shadow-sm sm:h-[260px] lg:h-[262px]">
-              <CalculatorIllustration className="absolute inset-0 h-full w-full" />
-            </div>
-
             <div className="self-start">
               <SectionTag>Personalized Nutrition Insights</SectionTag>
             </div>
 
-            <h2 className="mt-4 text-[28px] font-bold leading-[1.12] tracking-tight text-theme-primary sm:text-[34px]">
-              Know Your Protein Need
+            <h2 className="mt-4 text-[30px] font-extrabold leading-[1.12] tracking-tight text-theme-primary-dark sm:text-[38px]">
+              Know Your Daily
               <br />
-              &amp; BMI in Seconds
+              <span className="text-theme-accent">Protein Need &amp; BMI</span>
+              <br />
+              in Seconds
             </h2>
 
             <p className="mt-3 max-w-[430px] text-base font-medium leading-6 text-theme-ink/85">
@@ -1151,6 +1148,14 @@ export default function BMISection({ showToast }) {
                 </div>
               ))}
             </div>
+
+            {/* Protein foods image */}
+            <img
+              src={CALCULATOR_IMAGE}
+              alt="Protein-rich foods: eggs, lentils, milk, nuts and beans"
+              loading="lazy"
+              className="mt-6 w-full max-w-[560px] shrink-0 mix-blend-multiply"
+            />
           </div>
 
           {/* CALCULATOR CARD */}

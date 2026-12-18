@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import emailjs from "@emailjs/browser";
 import {
   ArrowRight,
-  Building2,
   CalendarDays,
   ChartNoAxesCombined,
   CheckCircle2,
@@ -13,10 +12,8 @@ import {
   Coins,
   Handshake,
   HeartPulse,
-  Landmark,
   Layers,
   LoaderCircle,
-  Map as MapIcon,
   MapPin,
   Network,
   Play,
@@ -28,15 +25,31 @@ import {
   X,
 } from "lucide-react";
 import { scrollToSection } from "../utils/scrollToSection";
+import heroVideoSrc from "../assets/franchise/franchise.mp4";
 
 /* ------------------------------------------------------------------ */
 /*  CONTENT                                                            */
 /* ------------------------------------------------------------------ */
 
-// Set a video's `src` (e.g. "/videos/franchise-1.mp4") to make its card
-// play. Empty = the card shows "coming soon".
+// Hero overview video: src/assets/franchise/franchise.mp4
+const overview = {
+  title: "EatProtein Franchise – 1-Min Overview",
+  src: heroVideoSrc,
+  image: "/assets/franchise-hero-reference.webp",
+};
 
-const heroHighlights = ["Digital Franchise", "Low Investment", "High Growth Market"];
+// Short videos: drop the files into src/assets/franchise/videos/ named
+// video-1.mp4 … video-10.mp4 (same order as the list below). A card whose
+// file is not there yet shows "coming soon".
+const shortVideoFiles = import.meta.glob("../assets/franchise/videos/*.mp4", {
+  eager: true,
+  query: "?url",
+  import: "default",
+});
+const shortVideo = (number) =>
+  shortVideoFiles[`../assets/franchise/videos/video-${number}.mp4`] || "";
+
+const heroHighlights =["Digital Franchise", "Low Investment", "High Growth Market"];
 
 const highlights = [
   {
@@ -95,50 +108,103 @@ const steps = [
 ];
 
 const videos = [
-  { title: "A New Business Opportunity!", duration: "0:58", image: "/assets/franchise.webp", src: "" },
-  { title: "Why Protein? Why Now?", duration: "0:54", image: "/assets/category-pulses.webp", src: "" },
-  { title: "No Physical Store Required", duration: "0:52", image: "/assets/eatprotein-app.webp", src: "" },
-  { title: "How the Franchise Works?", duration: "0:55", image: "/assets/franchise-hero-reference.webp", src: "" },
-  { title: "How Do You Earn?", duration: "0:56", image: "/assets/franchise-store.webp", src: "" },
-  { title: "Choose Your Territory", image: "/assets/store-partner-hero.webp", src: "" },
-  { title: "Building Your Store Network", image: "/assets/store-partner-community.webp", src: "" },
-  { title: "The EatProtein App & Dashboard", image: "/assets/app-phones.webp", src: "" },
-  { title: "Training & Marketing Support", image: "/assets/franchise-community-reference.webp", src: "" },
-  { title: "How to Get Started", image: "/assets/category-nuts.webp", src: "" },
+  { title: "A New Business Opportunity!", duration: "0:58", image: "/assets/franchise.webp", src: shortVideo(1) },
+  { title: "Why Protein? Why Now?", duration: "0:54", image: "/assets/category-pulses.webp", src: shortVideo(2) },
+  { title: "No Physical Store Required", duration: "0:52", image: "/assets/eatprotein-app.webp", src: shortVideo(3) },
+  { title: "How the Franchise Works?", duration: "0:55", image: "/assets/franchise-hero-reference.webp", src: shortVideo(4) },
+  { title: "How Do You Earn?", duration: "0:56", image: "/assets/franchise-store.webp", src: shortVideo(5) },
+  { title: "Choose Your Territory", image: "/assets/store-partner-hero.webp", src: shortVideo(6) },
+  { title: "Building Your Store Network", image: "/assets/store-partner-community.webp", src: shortVideo(7) },
+  { title: "The EatProtein App & Dashboard", image: "/assets/app-phones.webp", src: shortVideo(8) },
+  { title: "Training & Marketing Support", image: "/assets/franchise-community-reference.webp", src: shortVideo(9) },
+  { title: "How to Get Started", image: "/assets/category-nuts.webp", src: shortVideo(10) },
 ];
+
+// Card photos (public/assets): free Pexels photos 13369323, 11321242,
+// 39012019 and 40535410 (local shop street, Charminar, paddy fields,
+// Vidhana Soudha).
+/* Territory icons, drawn to match the design mockup */
+function AreaIcon(props) {
+  return (
+    <svg viewBox="0 0 32 32" fill="none" strokeLinejoin="round" {...props}>
+      <path d="M16 29s-9-8.6-9-15.5a9 9 0 0 1 18 0C25 20.4 16 29 16 29Z" fill="#a3d977" stroke="#3f9b3a" strokeWidth="1.8" />
+      <circle cx="16" cy="13.5" r="3.4" fill="#fff" stroke="#3f9b3a" strokeWidth="1.8" />
+    </svg>
+  );
+}
+
+function CityIcon(props) {
+  return (
+    <svg viewBox="0 0 32 32" fill="none" stroke="#3f9b3a" strokeWidth="1.8" strokeLinejoin="round" {...props}>
+      <path d="M3 28h26" strokeLinecap="round" />
+      <path d="M5 28V14h7v14" fill="#d9ef7a" />
+      <path d="M12 28V6h9v22" fill="#e9f6b0" />
+      <path d="M21 28V11h7v17" fill="#d9ef7a" />
+      <path d="M15 10h3M15 14h3M15 18h3M15 22h3M8 18h1.5M8 22h1.5M24 15h1.5M24 19h1.5M24 23h1.5" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function DistrictIcon(props) {
+  return (
+    <svg viewBox="0 0 32 32" fill="none" {...props}>
+      <path
+        d="M6 9.5 11 6l4 2.5 4.5-1.5 3 3.5 4 1-1 4.5 2.5 3.5-3.5 3-1 4-4.5-.5-3 2.5-3.5-2.5-4 .5-1-4L4 18l2.5-3.5L6 9.5Z"
+        fill="#e3f4c4"
+        stroke="#3f9b3a"
+        strokeWidth="1.8"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function StateIcon(props) {
+  return (
+    <svg viewBox="0 0 32 32" fill="none" {...props}>
+      <path
+        d="M9 4.5 14 6l2-1.5 3 2 4.5-.5 1.5 4-2 2.5 3 3-1.5 3.5L26 22l-4 1.5-2.5 4L16 29l-1.5-3.5-4.5-1-1-4L5 18.5l2.5-3L6 11l3-2.5V4.5Z"
+        fill="#e3f4c4"
+        stroke="#3f9b3a"
+        strokeWidth="1.8"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
 
 const territories = [
   {
     value: "Area",
-    icon: MapPin,
+    icon: AreaIcon,
     title: "Area Franchise",
     text: "Start with your local area.",
     price: "From ₹5 Lakhs*",
-    tone: "from-theme-sparkle-soft to-white",
+    image: "/assets/territory-area.webp",
   },
   {
     value: "City",
-    icon: Building2,
+    icon: CityIcon,
     title: "City Franchise",
     text: "Build a strong city-wide network.",
     price: "Custom Investment",
-    tone: "from-theme-accent-soft to-white",
+    image: "/assets/territory-city.webp",
   },
   {
     value: "District",
-    icon: MapIcon,
+    icon: DistrictIcon,
     title: "District Franchise",
     text: "Expand across the district.",
     price: "Custom Investment",
-    tone: "from-theme-surface-alt to-white",
+    image: "/assets/territory-district.webp",
   },
   {
     value: "State",
-    icon: Landmark,
+    icon: StateIcon,
     title: "State Franchise",
     text: "Lead EatProtein in your state.",
     price: "Custom Investment",
-    tone: "from-theme-surface to-white",
+    image: "/assets/territory-state.webp",
   },
 ];
 
@@ -333,7 +399,7 @@ function VideoModal({ video, onClose }) {
         </button>
 
         {video.src ? (
-          <video src={video.src} controls autoPlay className="aspect-video w-full bg-black" />
+          <video src={video.src} controls autoPlay playsInline className="aspect-video w-full bg-black" />
         ) : (
           <div className="relative aspect-video w-full">
             <img
@@ -369,6 +435,48 @@ export default function Franchise() {
   const [message, setMessage] = useState("");
   const [activeVideo, setActiveVideo] = useState(null);
   const sliderRef = useRef(null);
+  // Opens the overview video in the popup (VideoModal), which plays it with sound.
+  const playOverview = () => setActiveVideo(overview);
+
+  // Silent background preview in the hero: image for 3 s, then 15 s of the
+  // video (muted), then the image for 2 s, then 15 s of video again, and so
+  // on. Pauses while the popup is open.
+  const previewRef = useRef(null);
+  const [previewVisible, setPreviewVisible] = useState(false);
+
+  useEffect(() => {
+    const video = previewRef.current;
+    if (!video || activeVideo) return undefined;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return undefined;
+
+    let timer;
+    let first = true;
+
+    const showImage = () => {
+      video.pause();
+      setPreviewVisible(false);
+      timer = setTimeout(showVideo, first ? 3000 : 2000);
+      first = false;
+    };
+
+    const showVideo = () => {
+      video.muted = true;
+      video.currentTime = 0;
+      video
+        .play()
+        .then(() => setPreviewVisible(true))
+        .catch(() => {});
+      timer = setTimeout(showImage, 15000);
+    };
+
+    showImage();
+
+    return () => {
+      clearTimeout(timer);
+      video.pause();
+      setPreviewVisible(false);
+    };
+  }, [activeVideo]);
 
   const goToForm = () => scrollToSection("contact");
   const goToVideos = () => scrollToSection("franchise-videos");
@@ -530,14 +638,14 @@ export default function Franchise() {
                 <ArrowRight size={18} />
               </button>
 
-              {/*<button
+              <button
                 type="button"
-                onClick={() => setActiveVideo(overview)}
+                onClick={playOverview}
                 className="inline-flex items-center justify-center gap-2 rounded-xl border-2 border-theme-primary bg-white px-6 py-3 text-sm font-bold text-theme-primary transition hover:-translate-y-0.5 hover:bg-theme-surface-alt sm:text-base"
               >
                 <Play size={16} className="fill-theme-primary" />
                 Watch 1-Min Overview
-              </button>*/}
+              </button>
             </div>
 
             <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-2">
@@ -553,13 +661,43 @@ export default function Franchise() {
             </ul>
           </div>
 
-          {/* Hero image */}
-          <div className="relative w-full overflow-hidden rounded-3xl border-4 border-white shadow-[0_20px_50px_-20px_rgb(0_75_69/0.45)]">
+          {/* Hero video */}
+          <div className="relative w-full overflow-hidden rounded-3xl border-4 border-white bg-theme-primary-deep shadow-[0_20px_50px_-20px_rgb(0_75_69/0.45)]">
             <img
-              src="/assets/franchise-hero-reference.webp"
+              src={overview.image}
               alt="EatProtein partner stores across a territory map"
               className="aspect-[16/10] w-full object-cover"
             />
+
+            {/* Silent preview loop over the image (see the effect above) */}
+            <video
+              ref={previewRef}
+              src={overview.src}
+              muted
+              playsInline
+              preload="auto"
+              aria-hidden="true"
+              tabIndex={-1}
+              className={`pointer-events-none absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${
+                previewVisible ? "opacity-100" : "opacity-0"
+              }`}
+            />
+
+            <button
+              type="button"
+              onClick={playOverview}
+              aria-label="Play the 1-minute franchise overview"
+              className="group absolute inset-0 grid place-items-center bg-black/10 transition hover:bg-black/20"
+            >
+              <span className="relative grid h-16 w-16 place-items-center rounded-full bg-theme-primary-dark/90 text-white shadow-xl ring-4 ring-white/70 transition group-hover:scale-110 sm:h-20 sm:w-20">
+                <span className="absolute inset-0 animate-ping rounded-full bg-white/25" />
+                <Play size={30} className="ml-1 fill-white" />
+              </span>
+              <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-black/60 px-3 py-1 text-xs font-bold text-white backdrop-blur sm:bottom-4 sm:left-4">
+                <Play size={12} className="fill-white" />
+                1-Min Overview
+              </span>
+            </button>
 
             {/* <div className="absolute right-3 top-3 max-w-[58%] rounded-xl bg-theme-primary-dark/95 px-3 py-2 text-white shadow-lg sm:right-4 sm:top-4 sm:px-4 sm:py-2.5">
               <p className="text-sm font-extrabold sm:text-base">FOCO Model</p>
@@ -747,42 +885,36 @@ export default function Franchise() {
           </div>
 
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {territories.map(({ value, icon: Icon, title, text, price, tone }) => (
+            {territories.map(({ value, icon: Icon, title, text, price, image }) => (
               <button
                 key={value}
                 type="button"
                 onClick={() => selectTerritory(value)}
-                className={`group relative overflow-hidden rounded-2xl border border-theme-border/60 bg-gradient-to-br ${tone} p-5 text-left shadow-sm transition hover:-translate-y-1 hover:border-theme-border-strong hover:shadow-card`}
+                className="group relative flex min-h-[150px] flex-col overflow-hidden rounded-2xl border border-theme-border/70 bg-gradient-to-br from-white via-white to-theme-sparkle-soft p-5 text-left shadow-sm transition hover:-translate-y-1 hover:border-theme-border-strong hover:shadow-card"
               >
-                <Icon
-                  size={110}
-                  strokeWidth={1}
-                  aria-hidden="true"
-                  className="pointer-events-none absolute -bottom-5 -right-4 text-theme-primary/10 transition group-hover:text-theme-primary/15"
+                {/* Place photo, fading into the card from the bottom-right */}
+                <img
+                  src={image}
+                  alt=""
+                  loading="lazy"
+                  className="pointer-events-none absolute bottom-0 right-0 h-[78%] w-[62%] object-cover transition duration-500 [mask-image:radial-gradient(ellipse_at_bottom_right,black_40%,transparent_72%)] group-hover:scale-105 [transform-origin:bottom_right]"
                 />
 
                 <div className="relative flex items-start gap-3">
-                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white text-theme-primary shadow-sm">
-                    <Icon size={21} />
-                  </span>
+                  <Icon className="h-8 w-8 shrink-0" aria-hidden="true" />
                   <div>
-                    <h3 className="text-lg font-extrabold text-theme-ink">{title}</h3>
-                    <p className="text-sm font-medium text-theme-ink-muted">{text}</p>
+                    <h3 className="text-lg font-extrabold leading-6 text-theme-ink">{title}</h3>
+                    <p className="mt-0.5 text-sm font-medium text-theme-ink-muted">{text}</p>
                   </div>
                 </div>
 
-                <div className="relative mt-5 flex items-center justify-between gap-2">
+                <div className="relative mt-auto pt-6">
                   <span
-                    className={`rounded-lg px-3 py-1.5 font-extrabold ${
-                      value === "Area"
-                        ? "bg-theme-sparkle-border/60 text-base text-theme-primary-dark"
-                        : "bg-white/90 text-sm text-theme-primary-dark shadow-sm"
+                    className={`inline-flex rounded-lg bg-theme-sparkle-soft px-3.5 py-1.5 font-extrabold text-theme-primary-dark shadow-sm ring-1 ring-theme-sparkle-border/70 ${
+                      value === "Area" ? "text-base" : "text-sm"
                     }`}
                   >
                     {price}
-                  </span>
-                  <span className="inline-flex items-center gap-1 text-xs font-bold text-theme-accent opacity-100 transition sm:opacity-0 sm:group-hover:opacity-100">
-                    Enquire <ArrowRight size={14} />
                   </span>
                 </div>
               </button>
@@ -793,68 +925,83 @@ export default function Franchise() {
 
       {/* ========================= EARNINGS =========================== */}
       <section className="px-4 pb-8 sm:px-6 sm:pb-10 lg:px-8">
-        <div className="relative mx-auto grid max-w-7xl gap-4 overflow-hidden rounded-3xl bg-gradient-to-r from-theme-primary-deep via-theme-primary-dark to-theme-primary px-4 py-5 text-white shadow-soft sm:px-6 lg:grid-cols-[1.15fr_1fr_1fr] lg:items-center lg:gap-x-6 lg:gap-y-4">
-          <div className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-white/5" />
+        <div className="relative mx-auto grid max-w-7xl gap-6 overflow-hidden rounded-3xl bg-gradient-to-r from-theme-primary-deep via-theme-primary-dark to-theme-primary px-5 py-7 text-white shadow-soft sm:px-8 sm:py-9 lg:grid-cols-[1.25fr_1fr_1fr] lg:items-center lg:gap-x-8 lg:gap-y-6 lg:px-10 lg:py-10">
+          <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-white/5" />
+          <div className="pointer-events-none absolute -bottom-24 left-1/3 h-56 w-56 rounded-full bg-white/[0.04]" />
 
-          <div className="relative flex items-center gap-3">
-            <span className="hidden h-12 w-12 shrink-0 place-items-center rounded-xl bg-white/10 text-theme-accent-gold min-[420px]:grid">
-              <TrendingUp size={26} strokeWidth={2.5} />
-            </span>
+          <div className="relative flex items-center gap-4 sm:gap-5">
+            {/* Rising bars + arrow */}
+            <div aria-hidden="true" className="relative hidden h-20 w-24 shrink-0 min-[420px]:block sm:h-24 sm:w-28">
+              <div className="absolute bottom-0 left-0 flex h-full w-full items-end gap-1.5">
+                {[35, 55, 75, 100].map((h) => (
+                  <span
+                    key={h}
+                    style={{ height: `${h}%` }}
+                    className="flex-1 rounded-t-md bg-gradient-to-t from-white/50 to-white/90"
+                  />
+                ))}
+              </div>
+              <TrendingUp
+                size={64}
+                strokeWidth={2.8}
+                className="absolute -left-2 -top-5 text-theme-accent-gold drop-shadow sm:-top-6"
+              />
+            </div>
             <div>
-              <h2 className="text-xl font-extrabold tracking-tight sm:text-2xl">
+              <h2 className="text-[26px] font-extrabold leading-tight tracking-tight sm:text-[34px]">
                 How Much Can You Earn?
               </h2>
-              <p className="mt-0.5 text-sm font-medium leading-5 text-white/85">
+              <p className="mt-1.5 text-base font-medium leading-6 text-white/85 sm:text-lg">
                 Earn <span className="font-extrabold text-theme-accent-gold">30%</span> of
                 the eligible net contribution after agreed expenses.
               </p>
             </div>
           </div>
 
-          <div className="relative border-white/20 lg:border-l lg:pl-6">
-            <p className="text-xs font-semibold text-white/80 sm:text-sm">
+          <div className="relative border-white/25 lg:border-l lg:pl-8">
+            <p className="text-sm font-semibold text-white/85 sm:text-base">
               Typical Earning Potential*
             </p>
-            <p className="whitespace-nowrap text-[22px] font-extrabold leading-tight text-theme-accent-gold min-[380px]:text-[26px] sm:text-[28px]">
-              ₹50,000 – ₹3,00,000
-              <span className="ml-1.5 text-xs font-semibold text-white/80 sm:text-sm">
-                / month
-              </span>
+            <p className="mt-1 text-[30px] font-extrabold leading-tight text-theme-accent-gold min-[400px]:text-[36px] sm:text-[42px]">
+              <span className="whitespace-nowrap">₹50,000 – ₹3,00,000</span>
             </p>
+            <p className="text-base font-semibold text-white/85 sm:text-lg">per month</p>
           </div>
 
-          <div className="relative flex items-center gap-3 rounded-2xl border border-white/15 bg-white/10 px-4 py-3 backdrop-blur">
-            <CalendarDays size={24} className="shrink-0 text-white/90" />
-            <p className="text-[13px] font-medium leading-5 text-white/90">
+          <div className="relative flex items-center gap-4 rounded-2xl border border-white/20 bg-white/10 px-5 py-5 backdrop-blur">
+            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl border border-white/25 bg-white/10">
+              <CalendarDays size={26} className="text-white" />
+            </span>
+            <p className="text-sm font-medium leading-6 text-white/90 sm:text-[15px]">
               Example: With ₹5 Lakhs (Area Franchise), you can potentially earn{" "}
-              <span className="whitespace-nowrap font-extrabold text-white">
+              <span className="block text-lg font-extrabold text-white sm:text-xl">
                 ₹50,000 – ₹1,00,000/month*
               </span>
             </p>
           </div>
 
           {/* How earnings work */}
-          <div className="relative border-t border-white/15 pt-4 lg:col-span-3">
-            <p className="text-sm font-medium leading-5 text-white/80">
+          <div className="relative border-t border-white/15 pt-6 lg:col-span-3">
+            <p className="text-base font-medium leading-7 text-white/85 sm:text-lg">
               <span className="font-extrabold text-white">How your earnings work: </span>
               no shop or stock needed. Customers in your territory order from EatProtein
               partner stores through the app, and you earn a share of every eligible order.
             </p>
 
-            <ol className="mt-3 grid gap-2.5 sm:grid-cols-3">
+            <ol className="mt-4 grid gap-4 sm:grid-cols-3">
               {earningSteps.map(({ icon: Icon, title, text }, index) => (
                 <li
                   key={title}
-                  className="flex items-start gap-2.5 rounded-xl border border-white/10 bg-white/[0.07] px-3 py-2.5"
+                  className="flex items-start gap-3.5 rounded-2xl border border-white/10 bg-white/[0.07] px-4 py-4"
                 >
-                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-theme-accent-gold/20 text-theme-accent-gold">
-                    <Icon size={16} />
+                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-theme-accent-gold/20 text-theme-accent-gold">
+                    <Icon size={22} />
                   </span>
                   <div>
-                    <p className="text-[13px] font-extrabold leading-5">
+                    <p className="text-base font-extrabold leading-6 sm:text-lg">
                       {index + 1}. {title}
                     </p>
-                    <p className="text-xs font-medium leading-[1.45] text-white/75">
+                    <p className="mt-1 text-sm font-medium leading-6 text-white/80 sm:text-[15px]">
                       {text}
                     </p>
                   </div>
@@ -862,7 +1009,7 @@ export default function Franchise() {
               ))}
             </ol>
 
-            <p className="mt-2.5 text-[11px] font-medium text-white/55">
+            <p className="mt-4 text-xs font-medium text-white/60 sm:text-sm">
               *Indicative figures only. Actual earnings depend on territory, order
               volume and the terms of your franchise agreement.
             </p>
@@ -871,7 +1018,7 @@ export default function Franchise() {
       </section>
 
       {/* =================== WHY PARTNER + FORM ======================= */}
-      <section id="contact" className="px-4 pb-8 sm:px-6 sm:pb-10 lg:px-8">
+      <section id="contact" className="px-4 pb-8 sm:px-6 sm:pb-4 lg:px-8">
         <div className="mx-auto grid max-w-7xl gap-6 lg:grid-cols-2 lg:gap-8">
           {/* Why partner */}
           <div className="relative flex flex-col justify-center overflow-hidden rounded-3xl border border-theme-sparkle-border/60 bg-gradient-to-br from-theme-sparkle-soft via-white to-theme-surface-alt p-5 shadow-card sm:p-7">
@@ -900,7 +1047,7 @@ export default function Franchise() {
                 src="/assets/eatprotein-app.webp"
                 alt="EatProtein app on a phone"
                 loading="lazy"
-                className="mx-auto w-full max-w-[250px] rotate-3 drop-shadow-xl sm:max-w-[270px]"
+                className="mx-auto h-[400px]  max-w-[350px] rotate-3 drop-shadow-xl sm:max-w-[380px]"
               />
             </div>
           </div>
